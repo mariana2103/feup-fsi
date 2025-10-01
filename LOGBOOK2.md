@@ -25,7 +25,7 @@
 
 ## Correction
 
-- Patch: [Update Grafana][2] to 11.0.5+security-01, 11.1.6+security-01, 11.2.1+security-01, or later patched versions.
+- Patch: [Update Grafana][2] to 11.0.5+security-01, 11.1.6+security-01, 11.2.1+security-01 or newer. The patch eliminates SQL Expressions, fully preventing exploitation.
 - Workaround: [Remove DuckDB binary][2] from PATH or system; it is unnecessary for Grafana’s normal functionality.
 - Mitigation: Restrict Viewer+ permissions, remove DuckDB, apply patch, and deploy Web Application Firewall to [block suspicious SQL commands][7].
 - Post-fix verification: Test with dashboard using “sql” expression [attempting file read or command execution][2]; confirm it fails.
