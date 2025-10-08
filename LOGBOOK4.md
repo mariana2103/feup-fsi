@@ -1,4 +1,4 @@
-# Logbook 4 - Environment Variable and SetUID
+# Logbook 4 - Environment Variable and `SetUID`
 
 ## Task 1 - Manipulating Environment Variables
 
@@ -33,3 +33,45 @@ variables and the command `unset` unsets environment variables.
 Since the only difference between the 2 files generated is the name itself, we
 can assert that child processes inherit environment variables from parent
 processes.
+
+## Task 3 - Environment Variables and `execve()`
+
+Before adding the `environ` it does not print anything.
+
+```bash
+[10/08/25]seed@VM:~/.../Environment_Variable_and_SetUID$ gcc myenv.c 
+[10/08/25]seed@VM:~/.../Environment_Variable_and_SetUID$ ./myenv
+```
+
+After changing the invocation of `execve()` to include `environ`:
+
+```bash
+[10/08/25]seed@VM:~/.../Environment_Variable_and_SetUID$ gcc myenv.c -o myenv
+[10/08/25]seed@VM:~/.../Environment_Variable_and_SetUID$ ./myenv 
+SHELL=/bin/bash
+...
+```
+
+The command `execve()` executes a program by overwritten the current process
+memory. This command never returns.
+
+When running `execve()` with the `envp` argument as `NULL`, the current running
+process is totally overwritten with the environmental variables being cleaned.
+To ensure that the environment variables are passed to the process, we need to
+pass the `environ` array as the `envp` parameter.
+
+## Task 4 - Environment Variables and system()
+
+```bash
+[10/08/25]seed@VM:~/.../Environment_Variable_and_SetUID$ ./system_env 
+GJS_DEBUG_TOPICS=JS ERROR;JS LOG
+LESSOPEN=| /usr/bin/lesspipe %s
+USER=seed
+SSH_AGENT_PID=1899
+XDG_SESSION_TYPE=x11
+SHLVL=1
+HOME=/home/seed
+```
+
+The environment variables are different from the ones when running
+`/usr/bin/env`.
