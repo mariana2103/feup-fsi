@@ -74,3 +74,23 @@ pass the `environ` array as the `envp` parameter.
 ```
 
 The only difference between the parent and child process environments when using `system("/usr/bin/env")` is the order of the variable entries.
+
+## Task 5 - Environment Variable and Set-UID Programs
+
+```bash
+[10/14/25]seed@VM:~$ cat txt
+[10/14/25]seed@VM:~/.../foo$ ./foo > myfoo.txt
+[10/14/25]seed@VM:~/.../foo$ sudo chown root foo
+[10/14/25]seed@VM:~/.../foo$ sudo chmod 4755 foo
+[10/14/25]seed@VM:~/.../foo$ export path="/bin:/usr/bin"
+[10/14/25]seed@VM:~/.../foo$ export LD_LIBRARY_PATH="/home/seed"
+[10/14/25]seed@VM:~/.../foo$ export WHATEVER="anything"
+[10/14/25]seed@VM:~/.../foo$ ./foo > rootfoo.txt
+[10/14/25]seed@VM:~/.../foo$ diff myfoo.txt rootfoo.txt
+7a8
+> WHATEVER=anything
+16a18
+> path=/bin:/usr/bin
+```
+
+Set-UID programs inherit most environment variables from the user's shell, including custom ones and `PATH`. However, `LD_LIBRARY_PATH` is typically ignored for security.
