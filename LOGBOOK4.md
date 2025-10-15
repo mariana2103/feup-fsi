@@ -73,7 +73,7 @@ pass the `environ` array as the `envp` parameter.
 ...
 ```
 
-The only difference between the parent and child process environments when using `system("/usr/bin/env")` is the order of the variable entries.
+The only difference between the parent and child process environments when using `system("/usr/bin/env")` is the order of the variable entries. This happens because the `system()` function internally calls `/bin/sh` using `execl()`, which passes the current process's environment variables to the shell. As a result, the environment seen by the shell is almost identical to the parent process, except for minor changes such as the order of variables. This demonstrates that `system()` preserves the environment context when launching new programs, unlike `execve()` with a `NULL` environment.
 
 ## Task 5 - Environment Variable and Set-UID Programs
 
@@ -93,7 +93,7 @@ The only difference between the parent and child process environments when using
 > path=/bin:/usr/bin
 ```
 
-Set-UID programs inherit most environment variables from the user's shell, including custom ones and `PATH`. However, `LD_LIBRARY_PATH` is typically ignored for security.
+Set-UID programs inherit most environment variables from the user's shell, including custom ones and `PATH`. However, for security reasons, variables like `LD_LIBRARY_PATH` are usually ignored by the system when running Set-UID programs. This prevents users from influencing which libraries are loaded by privileged programs, reducing the risk of attacks. Other environment variables, though, can still affect program behavior and should be handled carefully in Set-UID code.
 
 ## Task 6 - The PATH Environment Variable and Set-UID Programs
 
@@ -111,7 +111,7 @@ Dangerous code!!!
 Dangerous code!!!
 ```
 
-By placing a malicious `ls` script in `/home/seed` and modifying `PATH`, the Set-UID program executes the user's script instead of the real `/bin/ls`. However, due to security measures in Ubuntu (like privilege dropping in `/bin/dash`), the script runs with normal user privileges, not root.
+By placing a malicious `ls` script in `/home/seed` and modifying `PATH`, the Set-UID program executes the user's script instead of the real `/bin/ls`. However, due to security features in Ubuntu (such as privilege dropping in `/bin/dash`), the script runs with the user's privileges, not root.
 
 ```bash
 [10/14/25]seed@VM:~/.../Environment_Variable_and_SetUID$ echo -e '#!/bin/sh\ncat /etc/shadow' > /home/seed/ls
@@ -124,4 +124,4 @@ daemon:*:18474:0:99999:7:::
 ...
 ```
 
-By changing the "malicious code" to run a root-only command, we are able to see in practice that the pogram does not have enought permissions to execute it. By chaning the shell to `zsh` (that doen't have the countermeasure mentioned earlier), we are able to check that the program now has permissions to run commands as root.
+When the malicious script tries to access a root-only file, it fails due to insufficient permissions. After switching `/bin/sh` to `zsh` (which does not drop privileges), the script runs as root and can access restricted files.
