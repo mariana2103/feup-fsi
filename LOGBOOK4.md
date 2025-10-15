@@ -75,3 +75,16 @@ HOME=/home/seed
 
 The environment variables are different from the ones when running
 `/usr/bin/env`.
+
+## Task 5 - Environment Variables and set-UID Programs
+```bash 
+[10/12/25]seed@VM:~/.../Labsetup$ touch foo.c
+[10/12/25]seed@VM:~/.../Labsetup$ gcc -Wall foo.c -o foo
+[10/12/25]seed@VM:~/.../Labsetup$ ./foo
+[10/12/25]seed@VM:~/.../Labsetup$ sudo chown root foo
+[10/12/25]seed@VM:~/.../Labsetup$ sudo chmod 4755 foo
+[10/12/25]seed@VM:~/.../Labsetup$ export any_name="Butterfly"
+[10/12/25]seed@VM:~/.../Labsetup$ export LD_LIBRARY_PATH="/usr/local/lib"
+```
+
+The environmental variables in the child process are the same as the fork function creates a exact copy of the parent process
