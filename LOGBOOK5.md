@@ -170,7 +170,7 @@ root
 
 ```
 We placed the shellcode in the begining of the stack of the process, and the rest we fill with NOPs the remaining addresses so it is easier to land in the shellcode return address.
-Once the program lands in the sheellcode return address and since the program as root access it opens up a root shell.
+Once the program lands in the sheellcode return address and since the program has root access it opens up a root shell.
 
 ## Question 2
 
