@@ -201,7 +201,7 @@ input to `system()` can be exploited for command injection.
 
 ```bash
 [10/15/25]seed@VM:~$ sudo touch /etc/zzz
-[10/15/25]seed@VM:~$ sudo chmod 0666 m/etc/zzz 
+[10/15/25]seed@VM:~$ sudo chmod 0666 m/etc/zzz
 [10/15/25]seed@VM:~$ cat /etc/zzz
 # empty file
 [10/15/25]seed@VM:~/.../Environment_Variable_and_SetUID$ gcc cap_leak.c -o cap_leak
