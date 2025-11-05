@@ -50,6 +50,14 @@ root
 
 ## Task 1 - Crashing the Program
 
+Common format string parameters used in this lab:
+
+| Parameters | Output                                                                  |
+| ---------- | ----------------------------------------------------------------------- |
+| `%x`       | Reads a value from the stack.                                           |
+| `%s`       | Reads a string from the process's memory.                               |
+| `%n`       | Writes the number of characters printed so far to an address in memory. |
+
 ### Test
 
 Client side:
@@ -145,5 +153,9 @@ server-10.9.0.5 | The target variable's value (before): 0x11223344
 ```
 
 We can see the first 4 bytes (`0xbfffeeee`) in the output of the server.
+
+The main vulnerability of the server program is that it accepts a format string as an argument without sanitization. The attacker can take advantage of this by writing pass the memory boundaries of the stack with a "`%.8x`" string. This makes the server code susceptible to format string attacks, which can lead to severe consequences such as memory leaks.
+
+This attack is not limited to cases where the string is allocated on the stack. Format string vulnerabilities occur because user-controlled input is interpreted as a format string by functions like `printf`, regardless of whether the string resides in the stack or the heap. Specifiers such as "`%.8x`" can read arbitrary memory locations, and `%n` can write to them. However, exploiting the vulnerability is often easier when the string is on the stack, since the stack contains function arguments, local variables, and return addresses that are more predictable and accessible. When the string is allocated on the heap, the attack remains possible, but targeting specific memory locations may be more difficult because of the heap's less predictable structure and distance from critical control data.
 
 ### Task 2.B - Heap Data
