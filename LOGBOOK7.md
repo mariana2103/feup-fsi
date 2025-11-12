@@ -10,7 +10,7 @@ For this task we inserted the following script:
 Into the brief description  on the profile in order to embed the script in the profile as expected for this task.
 We injected the script using alice whose password is seedalice. Then switch users to see if the attack was successful and using bob we verified that the script was correctly executed since an alert window appeared with "XSS" written.
 
-
+![image](Assets/Task1.png)
 
 ### Task 2
 
@@ -20,6 +20,8 @@ The script used for this task is as follows:
 <script>alert(document.cookie);</script>
 ```
 We inputted the script into the brief description section of alice's profile. Then used bob to verify the success of the attack.
+
+![image](Assets/Task2.png)
 
 ### Task 3
 
@@ -43,5 +45,7 @@ Accept-Encoding: gzip, deflate
 Connection: keep-alive
 Referer: http://www.seed-server.com/profile/alice
 ```
+![image](Assets/Task3.png)
+
 
 ### Task 4 
