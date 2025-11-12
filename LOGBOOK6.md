@@ -309,4 +309,4 @@ We used n=5000-62*8-4, because we know %n will write the value of printed chars 
 "%.8x"*62 -> Will print 8 chars and advance 4 bytes in the stack memory 62 times.
 "%.{n}x"-> will print the remaining value of chars need to get 5000 and advance another memory space in the stack memory.
 "%n"->will write to the address the value of printed chars (0x500). Wielding the expected change to the target variable.
-Note: we also subtract 4 since the target variable's address occupies 4 bytes
+Note: we also subtract 4 since the target variable's address occupies 4 bytes.
