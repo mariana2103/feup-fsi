@@ -58,7 +58,7 @@ Referer: http://www.seed-server.com/profile/alice
 
 ### Task 4 - Becoming the Victim's Friend
 
-For this task, we need to create an XSS script that automatically adds the current user as a friend of Samy.
+For this task, we need to construct a XSS script that automatically adds the current user as a friend of Samy.
 
 By inspecting the HTML code of the page, we can identify the endpoint for adding a new friend by checking the `href` attribute in the "Add friend" button's `<a>` tag.
 
@@ -81,6 +81,10 @@ To build the malicious script, we use the provided template and update the `send
 </script>
 ```
 
-Now, whenever a user visits Samy's profile, the script will execute and automatically add Samy as a friend.
+The two variables `__elgg_token` and `__elgg_ts` are security values used by Elgg to protect actions from CSRF (Cross-Site Request Forgery). `__elgg_token` is a random token tied to the user's session, while `__elgg_ts` is a timestamp that helps the server validate the token.
+
+The two JavaScript lines above build URL parameters that include these values: `var ts = "&__elgg_ts=" + elgg.security.token.__elgg_ts;` reads the timestamp from the page's `elgg.security.token` object and formats it as a URL parameter. `var token = "&__elgg_token=" + elgg.security.token.__elgg_token;` does the same for the CSRF token. Appending `ts` and `token` to the request mimics a legitimate request and convinces the server that the action is coming from an authenticated page visit.
+
+Now, whenever a visitor opens Samy's profile, the script runs and silently sends the request to add Samy as friend.
 
 ![image](assets/logbook7/task4-2.png)
