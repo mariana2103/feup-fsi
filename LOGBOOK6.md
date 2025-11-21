@@ -50,6 +50,12 @@ root
 
 ## Task 1 - Crashing the Program
 
+In this task we interact with the vulnerable server inside the server containers. One container runs a 32-bit vulnerable program (10.9.0.5) which accepts up to 1500 bytes of input and prints it using a format function that is not safe. We use this environment to experiment with format-string payloads.
+
+First, we send a simple message (for example, "hello") to observe the server's behavior and the diagnostic output it prints: buffer addresses, the secret message address, the target variable address, and the value of the target variable before and after printing.
+
+The actual task is to create an input that causes the process running the vulnerable function to crash when it tries to print our payload. To build long or precise payloads we generate them with a small script (for example, the provided build_string.py) and send them with netcat using `cat <file> | nc 10.9.0.5 9090`.
+
 Common format string parameters used in this lab:
 
 | Parameters | Output                                                                  |
@@ -295,7 +301,6 @@ Client side:
 Server side:
 
 ```bash
-
 server-10.9.0.5 | Got a connection from 10.9.0.1
 server-10.9.0.5 | Starting format
 server-10.9.0.5 | The input buffer's address:    0xffc0a5e0
@@ -309,7 +314,7 @@ server-10.9.0.5 | h112233440000100008049db5080e5320080e61c0ffc0a5e0ffc0a508080e6
 server-10.9.0.5 | (^_^)(^_^)  Returned properly (^_^)(^_^)
 ```
 
-We used `n = 5000 - 62*8 - 4`, because we know %n will write the value of printed chars which we want that be (`0x5000`).
+We used `n = 5000 - 62*8 - 4`, because we know `%n` will write the value of printed chars which we want that be (`0x5000`).
 
 - `"%.8x"*62"` -> Will print 8 chars and advance 4 bytes in the stack memory 62 times.
 - `"%.{n}x"` -> Will print the remaining value of chars need to get 5000 and advance another memory space in the stack memory.
