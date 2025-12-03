@@ -197,26 +197,39 @@ In this task we needed to cypher a text file using different ciphers.
 
 ### Fisrt cipher:
 
-First cipher I use was the  -aes-256-ctr , for the key I mantained the examples given Key and initial vector
-
+First cipher we used was the  -aes-256-ctr , for the key we mantained the examples given Key and initialization vector.
+After encripting we also decipher the output text and check if it is the same as the inputed file.
 
 ```bash
 [12/03/25]seed@VM:~/.../Files$ openssl enc  -aes-256-ctr -e -in plain.txt -out cipher.bin \-K  00112233445566778889aabbccddeeff \-iv 0102030405060708
 hex string is too short, padding with zero bytes to length
 hex string is too short, padding with zero bytes to length
-[12/03/25]seed@VM:~/.../Files$ cat cipher.bin
-���c�"��p����� I���������K�\R�⟱�/C���%��>���
-Q.
-  zp4P�Ha�vDKg�pn�n��߸�$'�Ar��2��4tJ�j����ٮ��
-                                             �S$=��@��
-                                                      �XŴ=p�l���NBL_3�w�Rgb�1���1���ǖ�s��mQ�7H�\����=��2�;�
-                           Z��"�����I�����ݘg
-                                            aƇ��o���H3kT��QÆ��4������'���ҝ_
-                                                                           "�P�]�_o���;��yW����^!�_y���L#�L$+k�]���MA�k��h��Sm��$	$�eᨲ�"��Z$Lޅ��6G�a�]�]�)��HE�#�
-       ���!���?�}�[�!�uD3�,�@j\�u�~MA���Gj³�
-                                            G����Q��jAd%8��>GzG%]9nx�LGr��ډ�S�2�G���o���1(*����}��t#���9K���:
-                             Uj�L���OlM�i����
-�3a��y�Ї���8�l�e�9���S�;)�%Kє��r�q�}_/�L�І�ے?�/�`w�}zTi��O��3gp�ܬ��=S���-E<���:�8j�ø��8a��~�ap�^����%B��#����+��e-��pJ�NƮ�vN��Obՠ�EE��:���P����W]�;��YQ��CS�$��S��;yN�|�g�Ж�p�~��@��#�q,��ƭ�;VX]av��4I-��ߩY	�Cϗ���0�#��2R���֭���1�8��ط8o��L����W�=h�X�"��II
-śFۍ�uxr��ݖ�f^�I
-               �b�5w��y��q��}G�z^P�O�o��H߫㩢 }�����U�=�<3��·�6>�x]!�G�Mu��^+��N�p��B��8��(�ĤB��_)ϐ��[
+[12/03/25]seed@VM:~/.../Files$ openssl enc   -aes-256-ctr -d -in cipher.bin  -out d1.txt \-K  00112233445566778889aabbccddeeff \-iv 0102030405060708
+hex string is too short, padding with zero bytes to length
+hex string is too short, padding with zero bytes to length
+[12/03/25]seed@VM:~/.../Files$ diff d1.txt plain.txt
 ```
+
+### Second Cipher:
+
+This time around we used not only a different cypher but we also incremented the key and initialization vector to work for this cipher without the need to padd this with zeros. Since the encription mode uses 128 bits, corresponds to 32 hex charcaters and the since the encriptation block is 128 bytes we also use 32 hex charcater size string.
+
+```bash
+[12/03/25]seed@VM:~/.../Files$ openssl enc  -camellia-128-cfb  -e -in plain.txt -out cipher.bin \-K  00112233445566778889aabbccddeef1 \-iv 01020304050607481922565637373856
+[12/03/25]seed@VM:~/.../Files$ openssl enc  -camellia-128-cfb  -d -in cipher.bin -out d2.txt \-K  00112233445566778889aabbccddeef1 \-iv 01020304050607481922565637373856
+[12/03/25]seed@VM:~/.../Files$ diff plain.txt d2.txt
+```
+
+### Third cipher:
+
+Unlike the other ciphers this one does not use a initialization vector.
+```bash
+[12/03/25]seed@VM:~/.../Files$ openssl enc  -rc4-40    -e -in plain.txt -out cipher.bin \-K  12345678a7
+[12/03/25]seed@VM:~/.../Files$ openssl enc  -rc4-40    -d -in cipher.bin -out d2.txt \-K 12345678a7
+[12/03/25]seed@VM:~/.../Files$ diff plain.txt d2.tx
+```
+
+#### Each cipher
+
+
+
