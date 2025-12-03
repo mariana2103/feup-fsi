@@ -190,3 +190,33 @@ AND THE BAFTA BUT ITS FILMMAKER MARTIN MCDONAGH WAS NOT NOMINATED FOR BEST
 DIRECTOR AND APART FROM ARGO MOVIES THAT LAND BEST PICTURE WITHOUT ALSO
 EARNING BEST DIRECTOR NOMINATIONS ARE FEW AND FAR BETWEEN
 ```
+
+## Task 2
+
+In this task we needed to cypher a text file using different ciphers.
+
+### Fisrt cipher:
+
+First cipher I use was the  -aes-256-ctr , for the key I mantained the examples given Key and initial vector
+
+
+```bash
+[12/03/25]seed@VM:~/.../Files$ openssl enc  -aes-256-ctr -e -in plain.txt -out cipher.bin \-K  00112233445566778889aabbccddeeff \-iv 0102030405060708
+hex string is too short, padding with zero bytes to length
+hex string is too short, padding with zero bytes to length
+[12/03/25]seed@VM:~/.../Files$ cat cipher.bin
+���c�"��p����� I���������K�\R�⟱�/C���%��>���
+Q.
+  zp4P�Ha�vDKg�pn�n��߸�$'�Ar��2��4tJ�j����ٮ��
+                                             �S$=��@��
+                                                      �XŴ=p�l���NBL_3�w�Rgb�1���1���ǖ�s��mQ�7H�\����=��2�;�
+                           Z��"�����I�����ݘg
+                                            aƇ��o���H3kT��QÆ��4������'���ҝ_
+                                                                           "�P�]�_o���;��yW����^!�_y���L#�L$+k�]���MA�k��h��Sm��$	$�eᨲ�"��Z$Lޅ��6G�a�]�]�)��HE�#�
+       ���!���?�}�[�!�uD3�,�@j\�u�~MA���Gj³�
+                                            G����Q��jAd%8��>GzG%]9nx�LGr��ډ�S�2�G���o���1(*����}��t#���9K���:
+                             Uj�L���OlM�i����
+�3a��y�Ї���8�l�e�9���S�;)�%Kє��r�q�}_/�L�І�ے?�/�`w�}zTi��O��3gp�ܬ��=S���-E<���:�8j�ø��8a��~�ap�^����%B��#����+��e-��pJ�NƮ�vN��Obՠ�EE��:���P����W]�;��YQ��CS�$��S��;yN�|�g�Ж�p�~��@��#�q,��ƭ�;VX]av��4I-��ߩY	�Cϗ���0�#��2R���֭���1�8��ط8o��L����W�=h�X�"��II
+śFۍ�uxr��ݖ�f^�I
+               �b�5w��y��q��}G�z^P�O�o��H߫㩢 }�����U�=�<3��·�6>�x]!�G�Mu��^+��N�p��B��8��(�ĤB��_)ϐ��[
+```
