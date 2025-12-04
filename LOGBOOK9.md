@@ -385,6 +385,8 @@ Difference:
 < A literatura tem a fascinante capacidade de criar situações extremas para for-
 ---
 > A literatura tem a fascinante capacidade de cria�I)����Y`V�N]�$tremas para for-
+[12/04/25]seed@VM:~/.../Task5$ cmp -l plain.txt plain.ecb.txt | wc -l
+16
 ```
 
 ### Using CBC Encryption
@@ -437,6 +439,8 @@ Difference:
 < A literatura tem a fascinante capacidade de criar situações extremas para for-
 ---
 > A literatura tem a fascinante capacidade de cria7�d�խ�imP�㳅4tremar para for-
+[12/04/25]seed@VM:~/.../Task5$ cmp -l plain.txt plain.cbc.txt | wc -l
+17
 ```
 
 ### Using CFB Encryption
@@ -489,6 +493,8 @@ Difference:
 < A literatura tem a fascinante capacidade de criar situações extremas para for-
 ---
 > A literatura tem a fascinante capacidade de criar sittações ex�s�c;�1g>�tu�
+[12/04/25]seed@VM:~/.../Task5$ cmp -l plain.txt plain.cfb.txt | wc -l
+17
 ```
 
 ### Using OFB Encryption
@@ -541,6 +547,8 @@ Difference:
 < A literatura tem a fascinante capacidade de criar situações extremas para for-
 ---
 > A literatura tem a fascinante capacidade de criar sittações extremas para for-
+[12/04/25]seed@VM:~/.../Task5$ cmp -l plain.txt plain.ofb.txt | wc -l
+1
 ```
 
 
