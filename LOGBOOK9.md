@@ -230,7 +230,7 @@ Unlike the other ciphers this one does not use a initialization vector.
 [12/03/25]seed@VM:~/.../Files$ diff plain.txt d2.tx
 ```
 
-#### Each cipher in depth:
+#### Each cipher in depth
 
 -aes-256-ctr: Advanced Encryption Standard is a block symmetric key encryption cipher,, that is data is defined by blocks before encryption and that the same key is used both for encrypting and decrypting data.The cipher mode used is Counter, turns a block cypher into a stream cypher, it generates the next keystram block by encrypting sucessive values of a "counter".
 A unique nonce (counter start value) must be used for each encryption.
@@ -254,6 +254,30 @@ Original content:
 
 ```txt
 A literatura tem a fascinante capacidade de criar situações extremas para forçar o leitor a ponderar sobre a realidade que o cerca. Mais do que entreter, há na literatura uma vocação para provocar a reflexão do leitor. Diante disso, o presente trabalho busca analisar a obra Ensaio sobre a cegueira (1995), do escritor português José Saramago. A escolha do autor justifica-se pelo fato dela retratar a condição do ser humano sob uma ótica de uma sociedade autoritária, em que a opinião, posição e a vergonha do outro já não interessa mais. Os valores e costumes mudaram, o indivíduo agora é outro, e tudo isso precisa ser assimilado para que uma nova sociedade possa surgir. Para isso, esse trabalho analisa a obra sobre duas perspectivas: o papel do indivíduo na nova condição surgida e a sua relação com o “outro”, à luz do conceito de dialogismo proposta por Bakhtin; e as críticas que o autor faz à sociedade atual, questionando os valores por ela priorizados e os que passam a ser priorizados a partir da formação da nova sociedade. A análise fundamentou-se nas teorias de m. Bakhtin (1988), Fiorin (2017), Conrado (2006 e 2011) e de Kunz, Conte e Botton (2013), Candido (2010), (1989) e entre outros. Como conclusão, percebe-se que a narrativa faz o autor e leitor refletirem sobre a sua relação com o outro e ponderar sobre os rumos da sociedade atual e dos valores sociais que são por ela estimados.
+```
+
+### Using ECB Encryption
+
+Encrypting the file:
+
+```bash
+[12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-ecb -e -in text.txt -out text.txt.aes -K 00112233445566778889aabbccddeeff
+```
+
+Manually changed the 55th byte (from 0b1101011 to 0b1101010)
+
+![image](assets/logbook9/task5-1.png)
+
+Decrypting the file:
+
+```bash
+[12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-ecb -d -in text.txt.aes -out text.txt.ecb -K 00112233445566778889aabbccddeeff
+```
+
+Result:
+
+```txt
+A literatura tem a fascinante capacidade de criaR�ٻ�0��e�0��tremas para forçar o leitor a ponderar sobre a realidade que o cerca. Mais do que entreter, há na literatura uma vocação para provocar a reflexão do leitor. Diante disso, o presente trabalho busca analisar a obra Ensaio sobre a cegueira (1995), do escritor português José Saramago. A escolha do autor justifica-se pelo fato dela retratar a condição do ser humano sob uma ótica de uma sociedade autoritária, em que a opinião, posição e a vergonha do outro já não interessa mais. Os valores e costumes mudaram, o indivíduo agora é outro, e tudo isso precisa ser assimilado para que uma nova sociedade possa surgir. Para isso, esse trabalho analisa a obra sobre duas perspectivas: o papel do indivíduo na nova condição surgida e a sua relação com o “outro”, à luz do conceito de dialogismo proposta por Bakhtin; e as críticas que o autor faz à sociedade atual, questionando os valores por ela priorizados e os que passam a ser priorizados a partir da formação da nova sociedade. A análise fundamentou-se nas teorias de m. Bakhtin (1988), Fiorin (2017), Conrado (2006 e 2011) e de Kunz, Conte e Botton (2013), Candido (2010), (1989) e entre outros. Como conclusão, percebe-se que a narrativa faz o autor e leitor refletirem sobre a sua relação com o outro e ponderar sobre os rumos da sociedade atual e dos valores sociais que são por ela estimados.
 ```
 
 ### Using CBC Encryption
