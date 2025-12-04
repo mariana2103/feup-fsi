@@ -191,41 +191,42 @@ DIRECTOR AND APART FROM ARGO MOVIES THAT LAND BEST PICTURE WITHOUT ALSO
 EARNING BEST DIRECTOR NOMINATIONS ARE FEW AND FAR BETWEEN
 ```
 
-## Task 2
+## Task 2 - Encryption using Different Ciphers and Modes
 
 In this task we needed to cypher a text file using different ciphers.
 
-### Fisrt cipher:
+### Fisrt cipher
 
-First cipher we used was the  -aes-256-ctr , for the key we mantained the examples given Key and initialization vector.
+First cipher we used was the -aes-256-ctr , for the key we mantained the examples given Key and initialization vector.
 After encripting we also decipher the output text and check if it is the same as the inputed file.
 
 ```bash
-[12/03/25]seed@VM:~/.../Files$ openssl enc  -aes-256-ctr -e -in plain.txt -out cipher.bin \-K  00112233445566778889aabbccddeeff \-iv 0102030405060708
+[12/03/25]seed@VM:~/.../Files$ openssl enc -aes-256-ctr -e -in plain.txt -out cipher.bin \-K 00112233445566778889aabbccddeeff \-iv 0102030405060708
 hex string is too short, padding with zero bytes to length
 hex string is too short, padding with zero bytes to length
-[12/03/25]seed@VM:~/.../Files$ openssl enc   -aes-256-ctr -d -in cipher.bin  -out d1.txt \-K  00112233445566778889aabbccddeeff \-iv 0102030405060708
+[12/03/25]seed@VM:~/.../Files$ openssl enc -aes-256-ctr -d -in cipher.bin -out d1.txt \-K 00112233445566778889aabbccddeeff \-iv 0102030405060708
 hex string is too short, padding with zero bytes to length
 hex string is too short, padding with zero bytes to length
 [12/03/25]seed@VM:~/.../Files$ diff d1.txt plain.txt
 ```
 
-### Second Cipher:
+### Second Cipher
 
 This time around we used not only a different cypher but we also incremented the key and initialization vector to work for this cipher without the need to padd this with zeros. Since the encription mode uses 128 bits, corresponds to 32 hex charcaters and the since the encriptation block is 128 bytes we also use 32 hex charcater size string.
 
 ```bash
-[12/03/25]seed@VM:~/.../Files$ openssl enc  -camellia-128-cfb  -e -in plain.txt -out cipher.bin \-K  00112233445566778889aabbccddeef1 \-iv 01020304050607481922565637373856
-[12/03/25]seed@VM:~/.../Files$ openssl enc  -camellia-128-cfb  -d -in cipher.bin -out d2.txt \-K  00112233445566778889aabbccddeef1 \-iv 01020304050607481922565637373856
+[12/03/25]seed@VM:~/.../Files$ openssl enc -camellia-128-cfb -e -in plain.txt -out cipher.bin -K 00112233445566778889aabbccddeef1 \-iv 01020304050607481922565637373856
+[12/03/25]seed@VM:~/.../Files$ openssl enc -camellia-128-cfb -d -in cipher.bin -out d2.txt -K 00112233445566778889aabbccddeef1 \-iv 01020304050607481922565637373856
 [12/03/25]seed@VM:~/.../Files$ diff plain.txt d2.txt
 ```
 
-### Third cipher:
+### Third cipher
 
 Unlike the other ciphers this one does not use a initialization vector.
+
 ```bash
-[12/03/25]seed@VM:~/.../Files$ openssl enc  -rc4-40    -e -in plain.txt -out cipher.bin \-K  12345678a7
-[12/03/25]seed@VM:~/.../Files$ openssl enc  -rc4-40    -d -in cipher.bin -out d2.txt \-K 12345678a7
+[12/03/25]seed@VM:~/.../Files$ openssl enc -rc4-40 -e -in plain.txt -out cipher.bin -K 12345678a7
+[12/03/25]seed@VM:~/.../Files$ openssl enc -rc4-40 -d -in cipher.bin -out d2.txt -K 12345678a7
 [12/03/25]seed@VM:~/.../Files$ diff plain.txt d2.tx
 ```
 
@@ -238,5 +239,43 @@ A unique nonce (counter start value) must be used for each encryption.
 
 -rc4-40: A stream cipher algorithm, that encrypts a byte at a time an uses a 40-bit key to encrypt the data.
 
+blabalba
 
+## Task 5: Error Propagation - Corrupted Cipher Text
 
+text.txt size (1448 bytes):
+
+```bash
+[12/04/25]seed@VM:~/.../Files$ ls -l text.txt
+-rw-rw-r-- 1 seed seed 1448 Dec  4 08:58 text.txt
+```
+
+Original content:
+
+```txt
+A literatura tem a fascinante capacidade de criar situações extremas para forçar o leitor a ponderar sobre a realidade que o cerca. Mais do que entreter, há na literatura uma vocação para provocar a reflexão do leitor. Diante disso, o presente trabalho busca analisar a obra Ensaio sobre a cegueira (1995), do escritor português José Saramago. A escolha do autor justifica-se pelo fato dela retratar a condição do ser humano sob uma ótica de uma sociedade autoritária, em que a opinião, posição e a vergonha do outro já não interessa mais. Os valores e costumes mudaram, o indivíduo agora é outro, e tudo isso precisa ser assimilado para que uma nova sociedade possa surgir. Para isso, esse trabalho analisa a obra sobre duas perspectivas: o papel do indivíduo na nova condição surgida e a sua relação com o “outro”, à luz do conceito de dialogismo proposta por Bakhtin; e as críticas que o autor faz à sociedade atual, questionando os valores por ela priorizados e os que passam a ser priorizados a partir da formação da nova sociedade. A análise fundamentou-se nas teorias de m. Bakhtin (1988), Fiorin (2017), Conrado (2006 e 2011) e de Kunz, Conte e Botton (2013), Candido (2010), (1989) e entre outros. Como conclusão, percebe-se que a narrativa faz o autor e leitor refletirem sobre a sua relação com o outro e ponderar sobre os rumos da sociedade atual e dos valores sociais que são por ela estimados.
+```
+
+### Using CBC Encryption
+
+Encrypting the file:
+
+```bash
+[12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-cbc -e -in text.txt -out text.txt.aes -K 00112233445566778889aabbccddeeff -iv 74839675624154657689078654365714
+```
+
+Manually changed the 55th byte (from 0b00100101 to 0b00100100)
+
+![image](assets/logbook9/task5-2.png)
+
+Decrypting the file:
+
+```bash
+[12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-cbc -d -in text.txt.aes -out text.txt.cbc -K 00112233445566778889aabbccddeeff -iv 74839675624154657689078654365714
+```
+
+Result:
+
+```txt
+A literatura tem a fascinante capacidade de criar����?-4�`�tremas!para forçar o leitor a ponderar sobre a realidade que o cerca. Mais do que entreter, há na literatura uma vocação para provocar a reflexão do leitor. Diante disso, o presente trabalho busca analisar a obra Ensaio sobre a cegueira (1995), do escritor português José Saramago. A escolha do autor justifica-se pelo fato dela retratar a condição do ser humano sob uma ótica de uma sociedade autoritária, em que a opinião, posição e a vergonha do outro já não interessa mais. Os valores e costumes mudaram, o indivíduo agora é outro, e tudo isso precisa ser assimilado para que uma nova sociedade possa surgir. Para isso, esse trabalho analisa a obra sobre duas perspectivas: o papel do indivíduo na nova condição surgida e a sua relação com o “outro”, à luz do conceito de dialogismo proposta por Bakhtin; e as críticas que o autor faz à sociedade atual, questionando os valores por ela priorizados e os que passam a ser priorizados a partir da formação da nova sociedade. A análise fundamentou-se nas teorias de m. Bakhtin (1988), Fiorin (2017), Conrado (2006 e 2011) e de Kunz, Conte e Botton (2013), Candido (2010), (1989) e entre outros. Como conclusão, percebe-se que a narrativa faz o autor e leitor refletirem sobre a sua relação com o outro e ponderar sobre os rumos da sociedade atual e dos valores sociais que são por ela estimados.
+```
