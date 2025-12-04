@@ -243,17 +243,35 @@ blabalba
 
 ## Task 5: Error Propagation - Corrupted Cipher Text
 
-text.txt size (1448 bytes):
+plain.txt size (1451 bytes):
 
 ```bash
-[12/04/25]seed@VM:~/.../Files$ ls -l text.txt
--rw-rw-r-- 1 seed seed 1448 Dec  4 08:58 text.txt
+[12/04/25]seed@VM:~/.../Task5$ ls -l plain.txt
+-rw-rw-r-- 1 seed seed 1451 Dec  4 10:38 plain.txt
 ```
 
 Original content:
 
 ```txt
-A literatura tem a fascinante capacidade de criar situações extremas para forçar o leitor a ponderar sobre a realidade que o cerca. Mais do que entreter, há na literatura uma vocação para provocar a reflexão do leitor. Diante disso, o presente trabalho busca analisar a obra Ensaio sobre a cegueira (1995), do escritor português José Saramago. A escolha do autor justifica-se pelo fato dela retratar a condição do ser humano sob uma ótica de uma sociedade autoritária, em que a opinião, posição e a vergonha do outro já não interessa mais. Os valores e costumes mudaram, o indivíduo agora é outro, e tudo isso precisa ser assimilado para que uma nova sociedade possa surgir. Para isso, esse trabalho analisa a obra sobre duas perspectivas: o papel do indivíduo na nova condição surgida e a sua relação com o “outro”, à luz do conceito de dialogismo proposta por Bakhtin; e as críticas que o autor faz à sociedade atual, questionando os valores por ela priorizados e os que passam a ser priorizados a partir da formação da nova sociedade. A análise fundamentou-se nas teorias de m. Bakhtin (1988), Fiorin (2017), Conrado (2006 e 2011) e de Kunz, Conte e Botton (2013), Candido (2010), (1989) e entre outros. Como conclusão, percebe-se que a narrativa faz o autor e leitor refletirem sobre a sua relação com o outro e ponderar sobre os rumos da sociedade atual e dos valores sociais que são por ela estimados.
+A literatura tem a fascinante capacidade de criar situações extremas para for-
+çar o leitor a ponderar sobre a realidade que o cerca. Mais do que entreter,
+há na literatura uma vocação para provocar a reflexão do leitor. Diante disso,
+o presente trabalho busca analisar a obra Ensaio sobre a cegueira (1995), do
+escritor português José Saramago. A escolha do autor justifica-se pelo fato
+dela retratar a condição do ser humano sob uma ótica de uma sociedade
+autoritária, em que a opinião, posição e a vergonha do outro já não interessa
+mais. Os valores e costumes mudaram, o indivíduo agora é outro, e tudo isso
+precisa ser assimilado para que uma nova sociedade possa surgir. Para isso,
+esse trabalho analisa a obra sobre duas perspectivas: o papel do indivíduo
+na nova condição surgida e a sua relação com o “outro”, à luz do conceito de
+dialogismo proposta por Bakhtin; e as críticas que o autor faz à sociedade
+atual, questionando os valores por ela priorizados e os que passam a ser prio-
+rizados a partir da formação da nova sociedade. A análise fundamentou-se
+nas teorias de m. Bakhtin (1988), Fiorin (2017), Conrado (2006 e 2011) e de
+Kunz, Conte e Botton (2013), Candido (2010), (1989) e entre outros. Como
+conclusão, percebe-se que a narrativa faz o autor e leitor refletirem sobre a
+sua relação com o outro e ponderar sobre os rumos da sociedade atual e dos
+valores sociais que são por ela estimados.
 ```
 
 ### Using ECB Encryption
@@ -261,23 +279,51 @@ A literatura tem a fascinante capacidade de criar situações extremas para for�
 Encrypting the file:
 
 ```bash
-[12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-ecb -e -in text.txt -out text.txt.aes -K 00112233445566778889aabbccddeeff
+[12/04/25]seed@VM:~/.../Task5$ openssl enc -aes-128-ecb -e -in plain.txt -out cipher.ecb.bin -K 00112233445566778889aabbccddeeff
 ```
 
-Manually changed the 55th byte (from 0b1101011 to 0b1101010)
+Manually changed the 54th byte (from 0b10101111 to 0b10101110)
 
 ![image](assets/logbook9/task5-1.png)
 
 Decrypting the file:
 
 ```bash
-[12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-ecb -d -in text.txt.aes -out text.txt.ecb -K 00112233445566778889aabbccddeeff
+[12/04/25]seed@VM:~/.../Task5$ openssl enc -aes-128-ecb -d -in cipher.ecb.bin -out plain.ecb.txt -K 00112233445566778889aabbccddeeff
 ```
 
 Result:
 
 ```txt
-A literatura tem a fascinante capacidade de criaR�ٻ�0��e�0��tremas para forçar o leitor a ponderar sobre a realidade que o cerca. Mais do que entreter, há na literatura uma vocação para provocar a reflexão do leitor. Diante disso, o presente trabalho busca analisar a obra Ensaio sobre a cegueira (1995), do escritor português José Saramago. A escolha do autor justifica-se pelo fato dela retratar a condição do ser humano sob uma ótica de uma sociedade autoritária, em que a opinião, posição e a vergonha do outro já não interessa mais. Os valores e costumes mudaram, o indivíduo agora é outro, e tudo isso precisa ser assimilado para que uma nova sociedade possa surgir. Para isso, esse trabalho analisa a obra sobre duas perspectivas: o papel do indivíduo na nova condição surgida e a sua relação com o “outro”, à luz do conceito de dialogismo proposta por Bakhtin; e as críticas que o autor faz à sociedade atual, questionando os valores por ela priorizados e os que passam a ser priorizados a partir da formação da nova sociedade. A análise fundamentou-se nas teorias de m. Bakhtin (1988), Fiorin (2017), Conrado (2006 e 2011) e de Kunz, Conte e Botton (2013), Candido (2010), (1989) e entre outros. Como conclusão, percebe-se que a narrativa faz o autor e leitor refletirem sobre a sua relação com o outro e ponderar sobre os rumos da sociedade atual e dos valores sociais que são por ela estimados.
+A literatura tem a fascinante capacidade de cria�I)����Y`V�N]�$tremas para for-
+çar o leitor a ponderar sobre a realidade que o cerca. Mais do que entreter,
+há na literatura uma vocação para provocar a reflexão do leitor. Diante disso,
+o presente trabalho busca analisar a obra Ensaio sobre a cegueira (1995), do
+escritor português José Saramago. A escolha do autor justifica-se pelo fato
+dela retratar a condição do ser humano sob uma ótica de uma sociedade
+autoritária, em que a opinião, posição e a vergonha do outro já não interessa
+mais. Os valores e costumes mudaram, o indivíduo agora é outro, e tudo isso
+precisa ser assimilado para que uma nova sociedade possa surgir. Para isso,
+esse trabalho analisa a obra sobre duas perspectivas: o papel do indivíduo
+na nova condição surgida e a sua relação com o “outro”, à luz do conceito de
+dialogismo proposta por Bakhtin; e as críticas que o autor faz à sociedade
+atual, questionando os valores por ela priorizados e os que passam a ser prio-
+rizados a partir da formação da nova sociedade. A análise fundamentou-se
+nas teorias de m. Bakhtin (1988), Fiorin (2017), Conrado (2006 e 2011) e de
+Kunz, Conte e Botton (2013), Candido (2010), (1989) e entre outros. Como
+conclusão, percebe-se que a narrativa faz o autor e leitor refletirem sobre a
+sua relação com o outro e ponderar sobre os rumos da sociedade atual e dos
+valores sociais que são por ela estimados.
+```
+
+Difference:
+
+```bash
+[12/04/25]seed@VM:~/.../Task5$ diff plain.txt plain.ecb.txt
+1c1
+< A literatura tem a fascinante capacidade de criar situações extremas para for-
+---
+> A literatura tem a fascinante capacidade de cria�I)����Y`V�N]�$tremas para for-
 ```
 
 ### Using CBC Encryption
@@ -285,23 +331,51 @@ A literatura tem a fascinante capacidade de criaR�ٻ�0��e�0��trema
 Encrypting the file:
 
 ```bash
-[12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-cbc -e -in text.txt -out text.txt.aes -K 00112233445566778889aabbccddeeff -iv 74839675624154657689078654365714
+[12/04/25]seed@VM:~/.../Task5$ openssl enc -aes-128-cbc -e -in plain.txt -out cipher.cbc.bin -K 00112233445566778889aabbccddeeff -iv 74839675624154657689078654365714
 ```
 
-Manually changed the 55th byte (from 0b00100101 to 0b00100100)
+Manually changed the 54th byte (from 0b00010100 to 0b00010101)
 
 ![image](assets/logbook9/task5-2.png)
 
 Decrypting the file:
 
 ```bash
-[12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-cbc -d -in text.txt.aes -out text.txt.cbc -K 00112233445566778889aabbccddeeff -iv 74839675624154657689078654365714
+[12/04/25]seed@VM:~/.../Task5$ openssl enc -aes-128-cbc -d -in cipher.cbc.bin -out plain.cbc.txt -K 00112233445566778889aabbccddeeff -iv 74839675624154657689078654365714
 ```
 
 Result:
 
 ```txt
-A literatura tem a fascinante capacidade de criar����?-4�`�tremas!para forçar o leitor a ponderar sobre a realidade que o cerca. Mais do que entreter, há na literatura uma vocação para provocar a reflexão do leitor. Diante disso, o presente trabalho busca analisar a obra Ensaio sobre a cegueira (1995), do escritor português José Saramago. A escolha do autor justifica-se pelo fato dela retratar a condição do ser humano sob uma ótica de uma sociedade autoritária, em que a opinião, posição e a vergonha do outro já não interessa mais. Os valores e costumes mudaram, o indivíduo agora é outro, e tudo isso precisa ser assimilado para que uma nova sociedade possa surgir. Para isso, esse trabalho analisa a obra sobre duas perspectivas: o papel do indivíduo na nova condição surgida e a sua relação com o “outro”, à luz do conceito de dialogismo proposta por Bakhtin; e as críticas que o autor faz à sociedade atual, questionando os valores por ela priorizados e os que passam a ser priorizados a partir da formação da nova sociedade. A análise fundamentou-se nas teorias de m. Bakhtin (1988), Fiorin (2017), Conrado (2006 e 2011) e de Kunz, Conte e Botton (2013), Candido (2010), (1989) e entre outros. Como conclusão, percebe-se que a narrativa faz o autor e leitor refletirem sobre a sua relação com o outro e ponderar sobre os rumos da sociedade atual e dos valores sociais que são por ela estimados.
+A literatura tem a fascinante capacidade de cria7�d�խ�imP�㳅4tremar para for-
+çar o leitor a ponderar sobre a realidade que o cerca. Mais do que entreter,
+há na literatura uma vocação para provocar a reflexão do leitor. Diante disso,
+o presente trabalho busca analisar a obra Ensaio sobre a cegueira (1995), do
+escritor português José Saramago. A escolha do autor justifica-se pelo fato
+dela retratar a condição do ser humano sob uma ótica de uma sociedade
+autoritária, em que a opinião, posição e a vergonha do outro já não interessa
+mais. Os valores e costumes mudaram, o indivíduo agora é outro, e tudo isso
+precisa ser assimilado para que uma nova sociedade possa surgir. Para isso,
+esse trabalho analisa a obra sobre duas perspectivas: o papel do indivíduo
+na nova condição surgida e a sua relação com o “outro”, à luz do conceito de
+dialogismo proposta por Bakhtin; e as críticas que o autor faz à sociedade
+atual, questionando os valores por ela priorizados e os que passam a ser prio-
+rizados a partir da formação da nova sociedade. A análise fundamentou-se
+nas teorias de m. Bakhtin (1988), Fiorin (2017), Conrado (2006 e 2011) e de
+Kunz, Conte e Botton (2013), Candido (2010), (1989) e entre outros. Como
+conclusão, percebe-se que a narrativa faz o autor e leitor refletirem sobre a
+sua relação com o outro e ponderar sobre os rumos da sociedade atual e dos
+valores sociais que são por ela estimados.
+```
+
+Difference:
+
+```bash
+[12/04/25]seed@VM:~/.../Task5$ diff plain.txt plain.cbc.txt
+1c1
+< A literatura tem a fascinante capacidade de criar situações extremas para for-
+---
+> A literatura tem a fascinante capacidade de cria7�d�խ�imP�㳅4tremar para for-
 ```
 
 ### Using CFB Encryption
@@ -309,24 +383,51 @@ A literatura tem a fascinante capacidade de criar����?-4�`�trema
 Encrypting the file:
 
 ```bash
-[12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-cfb -e -in text.txt -out text.txt.aes -K 00112233445566778889aabbccddeeff -iv 74839675624154657689078654365714
+[12/04/25]seed@VM:~/.../Task5$ openssl enc -aes-128-cfb -e -in plain.txt -out cipher.cfb.bin -K 00112233445566778889aabbccddeeff -iv 74839675624154657689078654365714
 ```
 
-Manually changed the 55th byte (from 0b1110010 to 0b1110011)
+Manually changed the 54th byte (from 0b01001111 to 0b01001110)
 
 ![image](assets/logbook9/task5-3.png)
 
 Decrypting the file:
 
 ```bash
-[12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-cfb -d -in text.txt.aes -out text.txt.cfb -K 00112233445566778889aabbccddeeff -iv 74839675624154657689078654365714
+[12/04/25]seed@VM:~/.../Task5$ openssl enc -aes-128-cfb -d -in cipher.cfb.bin -out plain.cfb.txt -K 00112233445566778889aabbccddeeff -iv 74839675624154657689078654365714
 ```
 
 Result:
 
 ```txt
-A literatura tem a fascinante capacidade de criar situ`ções ex]h�DaR
-                                                                    m��'c!�ar o leitor a ponderar sobre a realidade que o cerca. Mais do que entreter, há na literatura uma vocação para provocar a reflexão do leitor. Diante disso, o presente trabalho busca analisar a obra Ensaio sobre a cegueira (1995), do escritor português José Saramago. A escolha do autor justifica-se pelo fato dela retratar a condição do ser humano sob uma ótica de uma sociedade autoritária, em que a opinião, posição e a vergonha do outro já não interessa mais. Os valores e costumes mudaram, o indivíduo agora é outro, e tudo isso precisa ser assimilado para que uma nova sociedade possa surgir. Para isso, esse trabalho analisa a obra sobre duas perspectivas: o papel do indivíduo na nova condição surgida e a sua relação com o “outro”, à luz do conceito de dialogismo proposta por Bakhtin; e as críticas que o autor faz à sociedade atual, questionando os valores por ela priorizados e os que passam a ser priorizados a partir da formação da nova sociedade. A análise fundamentou-se nas teorias de m. Bakhtin (1988), Fiorin (2017), Conrado (2006 e 2011) e de Kunz, Conte e Botton (2013), Candido (2010), (1989) e entre outros. Como conclusão, percebe-se que a narrativa faz o autor e leitor refletirem sobre a sua relação com o outro e ponderar sobre os rumos da sociedade atual e dos valores sociais que são por ela estimados.
+A literatura tem a fascinante capacidade de criar sittações ex�s�c;�1g>�tu�
+çar o leitor a ponderar sobre a realidade que o cerca. Mais do que entreter,
+há na literatura uma vocação para provocar a reflexão do leitor. Diante disso,
+o presente trabalho busca analisar a obra Ensaio sobre a cegueira (1995), do
+escritor português José Saramago. A escolha do autor justifica-se pelo fato
+dela retratar a condição do ser humano sob uma ótica de uma sociedade
+autoritária, em que a opinião, posição e a vergonha do outro já não interessa
+mais. Os valores e costumes mudaram, o indivíduo agora é outro, e tudo isso
+precisa ser assimilado para que uma nova sociedade possa surgir. Para isso,
+esse trabalho analisa a obra sobre duas perspectivas: o papel do indivíduo
+na nova condição surgida e a sua relação com o “outro”, à luz do conceito de
+dialogismo proposta por Bakhtin; e as críticas que o autor faz à sociedade
+atual, questionando os valores por ela priorizados e os que passam a ser prio-
+rizados a partir da formação da nova sociedade. A análise fundamentou-se
+nas teorias de m. Bakhtin (1988), Fiorin (2017), Conrado (2006 e 2011) e de
+Kunz, Conte e Botton (2013), Candido (2010), (1989) e entre outros. Como
+conclusão, percebe-se que a narrativa faz o autor e leitor refletirem sobre a
+sua relação com o outro e ponderar sobre os rumos da sociedade atual e dos
+valores sociais que são por ela estimados.
+```
+
+Difference:
+
+```bash
+[12/04/25]seed@VM:~/.../Task5$ diff plain.txt plain.cfb.txt
+1c1
+< A literatura tem a fascinante capacidade de criar situações extremas para for-
+---
+> A literatura tem a fascinante capacidade de criar sittações ex�s�c;�1g>�tu�
 ```
 
 ### Using OFB Encryption
@@ -334,21 +435,49 @@ A literatura tem a fascinante capacidade de criar situ`ções ex]h�DaR
 Encrypting the file:
 
 ```bash
-[12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-ofb -e -in text.txt -out text.txt.aes -K 00112233445566778889aabbccddeeff -iv 74839675624154657689078654365714
+[12/04/25]seed@VM:~/.../Task5$ openssl enc -aes-128-ofb -e -in plain.txt -out cipher.ofb.bin -K 00112233445566778889aabbccddeeff -iv 74839675624154657689078654365714
 ```
 
-Manually changed the 55th byte (from 0b11101001 to 0b11101000)
+Manually changed the 54th byte (from 0b01100111 to 0b01100110)
 
 ![image](assets/logbook9/task5-4.png)
 
 Decrypting the file:
 
 ```bash
-[12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-ofb -d -in text.txt.aes -out text.txt.ofb -K 00112233445566778889aabbccddeeff -iv 74839675624154657689078654365714
+[12/04/25]seed@VM:~/.../Task5$ openssl enc -aes-128-ofb -d -in cipher.ofb.bin -out plain.ofb.txt -K 00112233445566778889aabbccddeeff -iv 74839675624154657689078654365714
 ```
 
 Result:
 
 ```txt
-A literatura tem a fascinante capacidade de criar situ`ções extremas para forçar o leitor a ponderar sobre a realidade que o cerca. Mais do que entreter, há na literatura uma vocação para provocar a reflexão do leitor. Diante disso, o presente trabalho busca analisar a obra Ensaio sobre a cegueira (1995), do escritor português José Saramago. A escolha do autor justifica-se pelo fato dela retratar a condição do ser humano sob uma ótica de uma sociedade autoritária, em que a opinião, posição e a vergonha do outro já não interessa mais. Os valores e costumes mudaram, o indivíduo agora é outro, e tudo isso precisa ser assimilado para que uma nova sociedade possa surgir. Para isso, esse trabalho analisa a obra sobre duas perspectivas: o papel do indivíduo na nova condição surgida e a sua relação com o “outro”, à luz do conceito de dialogismo proposta por Bakhtin; e as críticas que o autor faz à sociedade atual, questionando os valores por ela priorizados e os que passam a ser priorizados a partir da formação da nova sociedade. A análise fundamentou-se nas teorias de m. Bakhtin (1988), Fiorin (2017), Conrado (2006 e 2011) e de Kunz, Conte e Botton (2013), Candido (2010), (1989) e entre outros. Como conclusão, percebe-se que a narrativa faz o autor e leitor refletirem sobre a sua relação com o outro e ponderar sobre os rumos da sociedade atual e dos valores sociais que são por ela estimados.
+A literatura tem a fascinante capacidade de criar sittações extremas para for-
+çar o leitor a ponderar sobre a realidade que o cerca. Mais do que entreter,
+há na literatura uma vocação para provocar a reflexão do leitor. Diante disso,
+o presente trabalho busca analisar a obra Ensaio sobre a cegueira (1995), do
+escritor português José Saramago. A escolha do autor justifica-se pelo fato
+dela retratar a condição do ser humano sob uma ótica de uma sociedade
+autoritária, em que a opinião, posição e a vergonha do outro já não interessa
+mais. Os valores e costumes mudaram, o indivíduo agora é outro, e tudo isso
+precisa ser assimilado para que uma nova sociedade possa surgir. Para isso,
+esse trabalho analisa a obra sobre duas perspectivas: o papel do indivíduo
+na nova condição surgida e a sua relação com o “outro”, à luz do conceito de
+dialogismo proposta por Bakhtin; e as críticas que o autor faz à sociedade
+atual, questionando os valores por ela priorizados e os que passam a ser prio-
+rizados a partir da formação da nova sociedade. A análise fundamentou-se
+nas teorias de m. Bakhtin (1988), Fiorin (2017), Conrado (2006 e 2011) e de
+Kunz, Conte e Botton (2013), Candido (2010), (1989) e entre outros. Como
+conclusão, percebe-se que a narrativa faz o autor e leitor refletirem sobre a
+sua relação com o outro e ponderar sobre os rumos da sociedade atual e dos
+valores sociais que são por ela estimados.
+```
+
+Difference:
+
+```bash
+[12/04/25]seed@VM:~/.../Task5$ diff plain.txt plain.ofb.txt
+1c1
+< A literatura tem a fascinante capacidade de criar situações extremas para for-
+---
+> A literatura tem a fascinante capacidade de criar sittações extremas para for-
 ```
