@@ -11,7 +11,7 @@ import random
 
 s = "abcdefghijklmnopqrstuvwxyz"
 list = random.sample(s, len(s))
-key = ’’.join(list)
+key = ''.join(list)
 print(key)
 ```
 
@@ -22,7 +22,7 @@ Result:
 amytbdezwcluqsihfpnjkxovrg
 ```
 
-### Step 2 - Simplify the Original Article
+### Step 2 - Simplify The Original Article
 
 article.txt
 
@@ -45,7 +45,7 @@ no vídeo, publicado na rede social instagram, ronaldo e georgina caminham ao la
 ```
 
 ```bash
-[12/03/25]seed@VM:~/.../Files$ tr -cd ’[a-z][\n][:space:]’ < lowercase.txt > plaintext.txt
+[12/03/25]seed@VM:~/.../Files$ tr -cd '[a-z][\n][:space:]' < lowercase.txt > plaintext.txt
 ```
 
 plaintext.txt
@@ -195,7 +195,7 @@ EARNING BEST DIRECTOR NOMINATIONS ARE FEW AND FAR BETWEEN
 
 In this task we needed to cypher a text file using different ciphers.
 
-### Fisrt cipher
+### Fisrt Cipher
 
 First cipher we used was the -aes-256-ctr , for the key we mantained the examples given Key and initialization vector.
 After encripting we also decipher the output text and check if it is the same as the inputed file.
@@ -220,7 +220,7 @@ This time around we used not only a different cypher but we also incremented the
 [12/03/25]seed@VM:~/.../Files$ diff plain.txt d2.txt
 ```
 
-### Third cipher
+### Third Cipher
 
 Unlike the other ciphers this one does not use a initialization vector.
 
@@ -230,14 +230,14 @@ Unlike the other ciphers this one does not use a initialization vector.
 [12/03/25]seed@VM:~/.../Files$ diff plain.txt d2.tx
 ```
 
-#### Each cipher in depth
+#### Each Cipher In Depth
 
--aes-256-ctr: Advanced Encryption Standard is a block symmetric key encryption cipher,, that is data is defined by blocks before encryption and that the same key is used both for encrypting and decrypting data.The cipher mode used is Counter, turns a block cypher into a stream cypher, it generates the next keystram block by encrypting sucessive values of a "counter".
+- -aes-256-ctr: Advanced Encryption Standard is a block symmetric key encryption cipher,, that is data is defined by blocks before encryption and that the same key is used both for encrypting and decrypting data.The cipher mode used is Counter, turns a block cypher into a stream cypher, it generates the next keystram block by encrypting sucessive values of a "counter".
 A unique nonce (counter start value) must be used for each encryption.
 
--camellia-128-cfb: Also a symmetric key block cypher in operation mode Cipher feedback, it uses an initialization vector. In this mode the previous ciphertext block is encrypted and the output is XORed with the current plaintext block to create the current ciphertext block.
+- -camellia-128-cfb: Also a symmetric key block cypher in operation mode Cipher feedback, it uses an initialization vector. In this mode the previous ciphertext block is encrypted and the output is XORed with the current plaintext block to create the current ciphertext block.
 
--rc4-40: A stream cipher algorithm, that encrypts a byte at a time an uses a 40-bit key to encrypt the data.
+- -rc4-40: A stream cipher algorithm, that encrypts a byte at a time an uses a 40-bit key to encrypt the data.
 
 For this task we use the following plain text:
 
@@ -266,6 +266,7 @@ valores sociais que são por ela estimados.
 ### Using aes-128-ecb
 
 Since aes-128-ecb uses Eletronic CodeBook it only needs the key argument, in this mode the plain text blocks are encrypted using the same key.
+
 ```bash
 [12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-ecb -e  -in plain.txt -out cipher.bin \-K  00112233445566778889aabbccddeeff
 [12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-ecb -e  -in cipher.bin -out d1.txt  \-K  00112233445566778889aabbccddeeff
@@ -273,7 +274,7 @@ Since aes-128-ecb uses Eletronic CodeBook it only needs the key argument, in thi
 Binary files d1.txt and plain.txt differ
 [12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-ecb -d  -in cipher.bin -out d1.txt  \-K  00112233445566778889aabbccddeeff
 [12/04/25]seed@VM:~/.../Files$ diff d1.txt plain.txt
-[12/04/25]seed@VM:~/.../Files$ 
+[12/04/25]seed@VM:~/.../Files$
 ```
 
 ### Using aes-128-cbc
@@ -288,6 +289,7 @@ hex string is too short, padding with zero bytes to length
 [12/04/25]seed@VM:~/.../Files$ diff d1.txt plain.txt
 
 ```
+
 ### Using aes-128-ctr
 
 In Counter mode, it is necessary to have both a key and an initialization vector (IV). The IV is used as the starting point for the counter, which is then encrypted using the key to produce a unique keystream block for each block of data.
@@ -300,6 +302,7 @@ hex string is too short, padding with zero bytes to length
 [12/04/25]seed@VM:~/.../Files$ diff d1.txt plain.txt
 
 ```
+
 The principal difference between Counter mode and the remaining modes is the fact the cipher is a Stream cipher, it does not cipher the text directly and it does not depend on the previous blocks.
 
 ## Task 5: Error Propagation - Corrupted Cipher Text
@@ -550,6 +553,3 @@ Difference:
 [12/04/25]seed@VM:~/.../Task5$ cmp -l plain.txt plain.ofb.txt | wc -l
 1
 ```
-
-
-
