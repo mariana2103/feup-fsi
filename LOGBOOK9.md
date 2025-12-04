@@ -4,6 +4,61 @@
 
 ### Step 1 - Generate The Encryption Key
 
+The objective of Task 1 is to break a monoalphabetic substitution cipher using classical frequency analysis.
+To begin, I used the provided Python script (freq.py) to generate statistical information about the ciphertext, including 1-gram, 2-gram, and 3-gram frequency distributions. These statistics were then compared with known English language frequency patterns to infer likely plaintext mappings.
+From the 1-gram results, the most frequent ciphertext characters were:
+n, y, v, …
+From the 2-gram results, the most frequent ciphertext characters were:
+yt, tn,  mu, …
+From the 3-gram results, the most frequent ciphertext characters were:
+ytn, vup, mur, ...
+
+In English, the most common letters are E, T, A, O, etc.
+Based on this, I made the initial assumptions:
+ciphertext n → plaintext E
+ciphertext y → plaintext T
+ciphertext v → plaintext A
+ciphertext x → plaintext O 
+
+These first guesses provided the foundation for progressively decoding the rest of the ciphertext using bigram and trigram patterns.
+Knowing the main patterns like:
+
+"ytn" -> "TtE" -> "THE": ciphertext t → plaintext H
+
+"vup" -> "Aup" -> "AND": ciphertext p → plaintext D, ciphertext u → plaintext N
+
+"xzy" -> "OzT" -> "OUT": ciphertext z → plaintext U
+
+"mu" -> "mN" -> "IN": ciphertext m → plaintext I
+
+"nh" -> "Eh" -> "ER": ciphertext h → plaintext R
+
+"jUEqTION" -> "QUESTION": ciphertext j → plaintext Q, ciphertext q → plaintext S
+
+"OSaARS" -> "OSCARS": ciphertext a → plaintext C
+
+"SUNDAd" -> "SUNDAY": ciphertext d → plaintext Y
+
+"AgOUT " -> "ABOUT": ciphertext g → plaintext B
+
+"RIrHT" -> "RIGHT": ciphertext r → plaintext G
+
+"AbTER" -> "AFTER": ciphertext b → plaintext F
+
+"AlARDS" -> "AWARDS": ciphertext l → plaintext W
+
+"DEcISE" -> "DEMISE": ciphertext c → plaintext M
+
+"AeeARENT" -> "APPARENT": ciphertext e → plaintext P
+
+"oUBIiANT" -> "JUBILANT": ciphertext i → plaintext L, ciphertext o → plaintext J
+
+"BLACs" -> "BLACKS": ciphertext s → plaintext K
+
+"fOCAL" -> "VOCAL": ciphertext f → plaintext V
+
+"EkTRA" -> "EXTRA": ciphertext k → plaintext X
+
 ```py
 #!/bin/env python3
 
