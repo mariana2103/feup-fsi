@@ -229,7 +229,14 @@ Unlike the other ciphers this one does not use a initialization vector.
 [12/03/25]seed@VM:~/.../Files$ diff plain.txt d2.tx
 ```
 
-#### Each cipher
+#### Each cipher in depth:
+
+-aes-256-ctr: Advanced Encryption Standard is a block symmetric key encryption cipher,, that is data is defined by blocks before encryption and that the same key is used both for encrypting and decrypting data.The cipher mode used is Counter, turns a block cypher into a stream cypher, it generates the next keystram block by encrypting sucessive values of a "counter".
+A unique nonce (counter start value) must be used for each encryption.
+
+-camellia-128-cfb: Also a symmetric key block cypher in operation mode Cipher feedback, it uses an initialization vector. In this mode the previous ciphertext block is encrypted and the output is XORed with the current plaintext block to create the current ciphertext block.
+
+-rc4-40: A stream cipher algorithm, that encrypts a byte at a time an uses a 40-bit key to encrypt the data.
 
 
 
