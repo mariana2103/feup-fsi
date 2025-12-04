@@ -303,3 +303,28 @@ Result:
 ```txt
 A literatura tem a fascinante capacidade de criar����?-4�`�tremas!para forçar o leitor a ponderar sobre a realidade que o cerca. Mais do que entreter, há na literatura uma vocação para provocar a reflexão do leitor. Diante disso, o presente trabalho busca analisar a obra Ensaio sobre a cegueira (1995), do escritor português José Saramago. A escolha do autor justifica-se pelo fato dela retratar a condição do ser humano sob uma ótica de uma sociedade autoritária, em que a opinião, posição e a vergonha do outro já não interessa mais. Os valores e costumes mudaram, o indivíduo agora é outro, e tudo isso precisa ser assimilado para que uma nova sociedade possa surgir. Para isso, esse trabalho analisa a obra sobre duas perspectivas: o papel do indivíduo na nova condição surgida e a sua relação com o “outro”, à luz do conceito de dialogismo proposta por Bakhtin; e as críticas que o autor faz à sociedade atual, questionando os valores por ela priorizados e os que passam a ser priorizados a partir da formação da nova sociedade. A análise fundamentou-se nas teorias de m. Bakhtin (1988), Fiorin (2017), Conrado (2006 e 2011) e de Kunz, Conte e Botton (2013), Candido (2010), (1989) e entre outros. Como conclusão, percebe-se que a narrativa faz o autor e leitor refletirem sobre a sua relação com o outro e ponderar sobre os rumos da sociedade atual e dos valores sociais que são por ela estimados.
 ```
+
+### Using CFB Encryption
+
+Encrypting the file:
+
+```bash
+[12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-cfb -e -in text.txt -out text.txt.aes -K 00112233445566778889aabbccddeeff -iv 74839675624154657689078654365714
+```
+
+Manually changed the 55th byte (from 0b1110010 to 0b1110011)
+
+![image](assets/logbook9/task5-3.png)
+
+Decrypting the file:
+
+```bash
+[12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-cfb -d -in text.txt.aes -out text.txt.cfb -K 00112233445566778889aabbccddeeff -iv 74839675624154657689078654365714
+```
+
+Result:
+
+```txt
+A literatura tem a fascinante capacidade de criar situ`ções ex]h�DaR
+                                                                    m��'c!�ar o leitor a ponderar sobre a realidade que o cerca. Mais do que entreter, há na literatura uma vocação para provocar a reflexão do leitor. Diante disso, o presente trabalho busca analisar a obra Ensaio sobre a cegueira (1995), do escritor português José Saramago. A escolha do autor justifica-se pelo fato dela retratar a condição do ser humano sob uma ótica de uma sociedade autoritária, em que a opinião, posição e a vergonha do outro já não interessa mais. Os valores e costumes mudaram, o indivíduo agora é outro, e tudo isso precisa ser assimilado para que uma nova sociedade possa surgir. Para isso, esse trabalho analisa a obra sobre duas perspectivas: o papel do indivíduo na nova condição surgida e a sua relação com o “outro”, à luz do conceito de dialogismo proposta por Bakhtin; e as críticas que o autor faz à sociedade atual, questionando os valores por ela priorizados e os que passam a ser priorizados a partir da formação da nova sociedade. A análise fundamentou-se nas teorias de m. Bakhtin (1988), Fiorin (2017), Conrado (2006 e 2011) e de Kunz, Conte e Botton (2013), Candido (2010), (1989) e entre outros. Como conclusão, percebe-se que a narrativa faz o autor e leitor refletirem sobre a sua relação com o outro e ponderar sobre os rumos da sociedade atual e dos valores sociais que são por ela estimados.
+```
