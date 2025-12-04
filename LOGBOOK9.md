@@ -481,3 +481,69 @@ Difference:
 ---
 > A literatura tem a fascinante capacidade de criar sittações extremas para for-
 ```
+
+## Tarefa 2
+
+For this task we use the following plain text:
+
+```txt
+A literatura tem a fascinante capacidade de criar sittações extremas para for-
+çar o leitor a ponderar sobre a realidade que o cerca. Mais do que entreter,
+há na literatura uma vocação para provocar a reflexão do leitor. Diante disso,
+o presente trabalho busca analisar a obra Ensaio sobre a cegueira (1995), do
+escritor português José Saramago. A escolha do autor justifica-se pelo fato
+dela retratar a condição do ser humano sob uma ótica de uma sociedade
+autoritária, em que a opinião, posição e a vergonha do outro já não interessa
+mais. Os valores e costumes mudaram, o indivíduo agora é outro, e tudo isso
+precisa ser assimilado para que uma nova sociedade possa surgir. Para isso,
+esse trabalho analisa a obra sobre duas perspectivas: o papel do indivíduo
+na nova condição surgida e a sua relação com o “outro”, à luz do conceito de
+dialogismo proposta por Bakhtin; e as críticas que o autor faz à sociedade
+atual, questionando os valores por ela priorizados e os que passam a ser prio-
+rizados a partir da formação da nova sociedade. A análise fundamentou-se
+nas teorias de m. Bakhtin (1988), Fiorin (2017), Conrado (2006 e 2011) e de
+Kunz, Conte e Botton (2013), Candido (2010), (1989) e entre outros. Como
+conclusão, percebe-se que a narrativa faz o autor e leitor refletirem sobre a
+sua relação com o outro e ponderar sobre os rumos da sociedade atual e dos
+valores sociais que são por ela estimados.
+```
+
+### Using aes-128-ecb
+
+Since aes-128-ecb uses Eletronic CodeBook it only needs the key argument, in this mode the plain text blocks are encrypted using the same key.
+```bash
+[12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-ecb -e  -in plain.txt -out cipher.bin \-K  00112233445566778889aabbccddeeff
+[12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-ecb -e  -in cipher.bin -out d1.txt  \-K  00112233445566778889aabbccddeeff
+[12/04/25]seed@VM:~/.../Files$ diff d1.txt plain.txt
+Binary files d1.txt and plain.txt differ
+[12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-ecb -d  -in cipher.bin -out d1.txt  \-K  00112233445566778889aabbccddeeff
+[12/04/25]seed@VM:~/.../Files$ diff d1.txt plain.txt
+[12/04/25]seed@VM:~/.../Files$ 
+```
+
+### Using aes-128-cbc
+
+This cipher mode is Cipher Block Chaining to not present repetition in the ciphered text. It uses an initialization vector for the first block and Xors the previous blocks with the plain text before encrypting using the key.
+
+```bash
+[12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-cbc  -e  -in plain.txt -out cipher.bin  \-K  00112233445566778889aabbccddeeff  \-iv 123152272
+hex string is too short, padding with zero bytes to length
+[12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-cbc  -d  -in cipher.bin -out d1.txt  \-K  00112233445566778889aabbccddeeff  \-iv 123152272
+hex string is too short, padding with zero bytes to length
+[12/04/25]seed@VM:~/.../Files$ diff d1.txt plain.txt
+
+```
+### Using aes-128-ctr
+
+In Counter mode, it is necessary to have both a key and an initialization vector (IV). The IV is used as the starting point for the counter, which is then encrypted using the key to produce a unique keystream block for each block of data.
+
+```bash
+[12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-ctr  -e  -in plain.txt -out cipher.bin  \-K  00112233445566778889aabbccddeeff  \-iv 123152272
+hex string is too short, padding with zero bytes to length
+[12/04/25]seed@VM:~/.../Files$ openssl enc -aes-128-ctr  -d  -in cipher.bin -out d1.txt  \-K  00112233445566778889aabbccddeeff  \-iv 123152272
+hex string is too short, padding with zero bytes to length
+[12/04/25]seed@VM:~/.../Files$ diff d1.txt plain.txt
+
+```
+The principal difference between Counter mode and the remaining modes is the fact the cipher is a Stream cipher, it does not cipher the text directly and it does not depend on the previous blocks.
+
