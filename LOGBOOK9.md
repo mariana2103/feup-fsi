@@ -74,7 +74,7 @@ a yana mpasya twxkueik bnja fkapjadbwpa an hpwqbwpan wqaebsn ta xwnwja tb ypwnjw
 si xtbi hkmuwyati sa pbtb niywau wsnjaepaq pisauti b ebipewsa yaqwszaq ai uati tb tisaut jpkqh sa eaubpwa tb pbjpajin hpbnwtbsywawn
 ```
 
-##Steps to decipher the article:
+## Steps to decipher the article:
 
 To break the monoalphabetic substitution cipher, we began by generating n-gram statistics using the provided `freq.py` script. 
 
