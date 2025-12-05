@@ -608,7 +608,7 @@ The goal of this task was to analyze and partially decrypt a text encrypted with
 
 - An extended alphabet (A–Z and digits 0–9), with 36 symbols;
 - A secret key of length 5;
-- A hint provided in the assignment: *“Fundamentos de Segurança Informática”*.
+- A hint provided in the assignment: **"Fundamentos de Segurança Informática"**.
 
 The final objective of the challenge was to answer:
 
@@ -621,19 +621,25 @@ The final objective of the challenge was to answer:
 The Vigenère cipher is a polyalphabetic substitution cipher that shifts each plaintext character by an amount determined by a repeating key.
 For an alphabet of size N, encryption and decryption follow:
 
+```txt
 C = (B + K) mod N
 
 P = (C - K) mod N
+```
 
 In this challenge, the alphabet was defined as:
 
+```txt
 A–Z → 0–25
 
 0–9 → 26–35
+```
 
 ## Provided Ciphertext
 
+```txt
 N516MHZIFBN5OEDSVKGIY9WD7T4MD9YBP6MJDWDPY0WFOF2MAOXBWDGNX6GPH62D8K3Q4FFA4AOHZIF8T7MFTTCZVMIW66TTCLK9JBP2O1W09JZ3LF90WZ39FXZ2DIBW5DJ9QK9Z7IF8YSS6OMWXGRJ9J27P01KON4MLCJ
+```
 
 ## Approach
 
@@ -642,7 +648,7 @@ N516MHZIFBN5OEDSVKGIY9WD7T4MD9YBP6MJDWDPY0WFOF2MAOXBWDGNX6GPH62D8K3Q4FFA4AOHZIF8
 To analyze the ciphertext efficiently, we developed a Python script to:
 
 - Handle the extended alphabet A–Z + 0–9;
-- Allow *wildcards* (“_”) inside the key for unknown positions;
+- Allow *wildcards* ("_") inside the key for unknown positions;
 - Test candidate key characters one position at a time;
 - Output partial plaintext to evaluate legibility.
 
@@ -681,17 +687,21 @@ def vigenere_decrypt(ciphertext, key, wildcard="_"):
 
 ## Key Recovery Strategy
 
-The key was recovered incrementally starting by the key as "FSI__" which is the acronym of *“Fundamentos de Segurança Informática”*.
+The key was recovered incrementally starting by the key as "FSI__" which is the acronym of **"Fundamentos de Segurança Informática"**.
 After analysing the laintext segment with unknown letters "_":
 INT__CHA__ING__NDC__TRO__OME__TTH__EVO__TIO__AKE__STO__IFY__COU__FLI__ASW__CHA__OPE__OUR__DEY__OUD__ETH__WES__ULD__VER__AFR__DTO__ERI__UPA__TAK__HEP__ERB__KIT__IME__E
 
 Observing:
 
+```txt
 "CHA__ING" -> "CHANGING"
+```
 
 which in the original was
 
+```txt
 "HZIFB"
+```
 
 meaning "NG" was encripted to "FB"
 
@@ -699,22 +709,28 @@ meaning "NG" was encripted to "FB"
 
 To decrypt a Vigenère cipher we use the formula:
 
+```txt
 P = (C - K) mod 36
+```
 
 Since we know from the partially recovered plaintext that:
 
+```txt
 Ciphertext: FB
 Plaintext : NG
+```
 
 we can recover the key values by converting each character to its index in the
 alphabet (A–Z = 0–25, 0–9 = 26–35) and solving for K.
 
 Character indices:
 
+```txt
 F = 5
 B = 1
 N = 13
 G = 6
+```
 
 Key is obtained by:
 
@@ -740,8 +756,8 @@ Using that information making the key "FSI25" we got :
 
 INTERCHANGINGMINDCONTROLCOMELETTHEREVOLUTIONTAKEITSTOLLIFYOUCOULDFLICKASWITCHANDOPENYOUR3RDEYEYOUDSEETHATWESHOULDNEVERBEAFRAIDTODIERISEUPANDTAKETHEPOWERBACKITSTIME...
 
-This is a recognizable excerpt from the lyrics of “Uprising” by Muse where there is a very distinct quote:
+This is a recognizable excerpt from the lyrics of "Uprising" by Muse where there is a very distinct quote:
 
 > **"It's time the fat cats had a heart attack"**
 
-Given that the answer to “What should happen to the fat cats?”, is that the fat cats must have a heart attack.
+Given that the answer to "What should happen to the fat cats?", is that the fat cats must have a heart attack.
