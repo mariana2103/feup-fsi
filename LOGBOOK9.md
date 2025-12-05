@@ -4,67 +4,7 @@
 
 ### Step 1 - Generate The Encryption Key
 
-The objective of Task 1 is to break a monoalphabetic substitution cipher using classical frequency analysis.
-To begin, I used the provided Python script (freq.py) to generate statistical information about the ciphertext, including 1-gram, 2-gram, and 3-gram frequency distributions. These statistics were then compared with known English language frequency patterns to infer likely plaintext mappings.
-
-From the 1-gram results, the most frequent ciphertext characters were:
-n, y, v, …
-
-From the 2-gram results, the most frequent ciphertext characters were:
-yt, tn,  mu, …
-
-From the 3-gram results, the most frequent ciphertext characters were:
-ytn, vup, mur, ...
-
-In English, the most common letters are E, T, A, O, etc.
-Based on this, I made the initial assumptions:
-
-ciphertext n → plaintext E
-
-ciphertext y → plaintext T
-
-ciphertext v → plaintext A
-
-ciphertext x → plaintext O 
-
-These first guesses provided the foundation for progressively decoding the rest of the ciphertext using bigram and trigram patterns.
-Knowing the main patterns like:
-
-"ytn" -> "TtE" -> "THE": ciphertext t → plaintext H
-
-"vup" -> "Aup" -> "AND": ciphertext p → plaintext D, ciphertext u → plaintext N
-
-"xzy" -> "OzT" -> "OUT": ciphertext z → plaintext U
-
-"mu" -> "mN" -> "IN": ciphertext m → plaintext I
-
-"nh" -> "Eh" -> "ER": ciphertext h → plaintext R
-
-"jUEqTION" -> "QUESTION": ciphertext j → plaintext Q, ciphertext q → plaintext S
-
-"OSaARS" -> "OSCARS": ciphertext a → plaintext C
-
-"SUNDAd" -> "SUNDAY": ciphertext d → plaintext Y
-
-"AgOUT " -> "ABOUT": ciphertext g → plaintext B
-
-"RIrHT" -> "RIGHT": ciphertext r → plaintext G
-
-"AbTER" -> "AFTER": ciphertext b → plaintext F
-
-"AlARDS" -> "AWARDS": ciphertext l → plaintext W
-
-"DEcISE" -> "DEMISE": ciphertext c → plaintext M
-
-"AeeARENT" -> "APPARENT": ciphertext e → plaintext P
-
-"oUBIiANT" -> "JUBILANT": ciphertext i → plaintext L, ciphertext o → plaintext J
-
-"BLACs" -> "BLACKS": ciphertext s → plaintext K
-
-"fOCAL" -> "VOCAL": ciphertext f → plaintext V
-
-"EkTRA" -> "EXTRA": ciphertext k → plaintext X
+To generate the encryption key used for this monoalphabetic substitution, the following Python script was used:
 
 ```py
 #!/bin/env python3
@@ -134,35 +74,89 @@ a yana mpasya twxkueik bnja fkapjadbwpa an hpwqbwpan wqaebsn ta xwnwja tb ypwnjw
 si xtbi hkmuwyati sa pbtb niywau wsnjaepaq pisauti b ebipewsa yaqwszaq ai uati tb tisaut jpkqh sa eaubpwa tb pbjpajin hpbnwtbsywawn
 ```
 
-Steps to decipher the article:
+##Steps to decipher the article:
+
+To break the monoalphabetic substitution cipher, we began by generating n-gram statistics using the provided `freq.py` script. 
+
+The output revealed the most frequent 1-grams, 2-grams, and 3-grams in the ciphertext. These frequencies can be compared directly with known English letter and digram/trigram distributions.
+
+The top results were:
+
+- **1-grams:** n, y, v, …
+- **2-grams:** yt, tn, mu, …
+- **3-grams:** ytn, vup, mur, …
+
+
+In English, the most frequent letters are **E**, **T**, **A**, **O**, etc.  
+Using this as a starting point, we mapped the most common ciphertext symbols to their likely plaintext equivalents:
+
+- ciphertext **n** → plaintext **E**
+- ciphertext **y** → plaintext **T**
+- ciphertext **v** → plaintext **A**
+- ciphertext **x** → plaintext **O**
 
 ```bash
 [12/03/25]seed@VM:~/.../Files$ tr 'y' 'T' < ciphertext.txt > out1.txt
-[12/03/25]seed@VM:~/.../Files$ tr 't' 'H' < out1.txt > out2.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'n' 'E' < out2.txt > out3.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'x' 'O' < out3.txt > out4.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'v' 'A' < out4.txt > out5.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'l' 'W' < out5.txt > out6.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'i' 'L' < out6.txt > out7.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'd' 'Y' < out7.txt > out8.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'q' 'S' < out8.txt > out9.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'z' 'U' < out9.txt > out10.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'g' 'B' < out10.txt > out11.txt
+[12/03/25]seed@VM:~/.../Files$ tr 'n' 'E' < out1.txt > out2.txt
+[12/03/25]seed@VM:~/.../Files$ tr 'x' 'O' < out2.txt > out3.txt
+[12/03/25]seed@VM:~/.../Files$ tr 'v' 'A' < out3.txt > out4.txt
+```
+
+
+These initial hypotheses allowed us to begin deciphering the text. Once a few plaintext letters were identified, we used **bigram** and **trigram** frequency patterns to refine and expand the mapping. Several common English patterns appeared clearly in the ciphertext, enabling further substitutions:
+
+- `ytn` → `T_E` → **THE** ⇒ ciphertext **t** → plaintext **H**
+- `vup` → `A_D` → **AND** ⇒ ciphertext **p** → **D**, ciphertext **u** → **N**
+- `xzy` → `O_T` → **OUT** ⇒ ciphertext **z** → **U**
+- `mu`  → `_N` → **IN**  ⇒ ciphertext **m** → **I**
+- `nh`  → `E_` → **ER**  ⇒ ciphertext **h** → **R**
+
+```bash
+[12/03/25]seed@VM:~/.../Files$ tr 't' 'H' < out4.txt > out5.txt
+[12/03/25]seed@VM:~/.../Files$ tr 'u' 'N' < out5.txt > out6.txt
+[12/03/25]seed@VM:~/.../Files$ tr 'z' 'U' < out6.txt > out7.txt
+[12/03/25]seed@VM:~/.../Files$ tr 'm' 'I' < out7.txt > out8.txt
+[12/03/25]seed@VM:~/.../Files$ tr 'h' 'R' < out8.txt > out9.txt
+````
+
+These progressively recovered mappings formed an increasingly complete substitution table, making the remainder of the ciphertext easier to decode.
+Longer recognizable fragments allowed even more substitutions:
+
+- `jUEqTION` → **QUESTION** ⇒ ciphertext **j** → **Q**, **q** → **S**
+- `OSaARS`   → **OSCARS**   ⇒ ciphertext **a** → **C**
+- `SUNDAd`   → **SUNDAY**   ⇒ ciphertext **d** → **Y**
+- `AgOUT`    → **ABOUT**    ⇒ ciphertext **g** → **B**
+- `RIrHT`    → **RIGHT**    ⇒ ciphertext **r** → **G**
+- `AbTER`    → **AFTER**    ⇒ ciphertext **b** → **F**
+- `AlARDS`   → **AWARDS**   ⇒ ciphertext **l** → **W**
+- `DEcISE`   → **DEMISE**   ⇒ ciphertext **c** → **M**
+- `AeeARENT` → **APPARENT** ⇒ ciphertext **e** → **P**
+- `oUBIiANT` → **JUBILANT** ⇒ ciphertext **i** → **L**, **o** → **J**
+- `BLACs`    → **BLACKS**   ⇒ ciphertext **s** → **K**
+- `fOCAL`    → **VOCAL**    ⇒ ciphertext **f** → **V**
+- `EkTRA`    → **EXTRA**    ⇒ ciphertext **k** → **X**
+
+```bash
+[12/03/25]seed@VM:~/.../Files$ tr 'j' 'Q' < out9.txt  > out10.txt
+[12/03/25]seed@VM:~/.../Files$ tr 'q' 'S' < out10.txt > out11.txt
 [12/03/25]seed@VM:~/.../Files$ tr 'a' 'C' < out11.txt > out12.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'b' 'F' < out12.txt > out13.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'c' 'M' < out13.txt > out14.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'u' 'N' < out14.txt > out15.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'h' 'R' < out15.txt > out16.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'm' 'I' < out16.txt > out17.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'p' 'D' < out17.txt > out18.txt
-[12/03/25]seed@VM:~/.../Files$ tr 's' 'K' < out18.txt > out19.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'r' 'G' < out19.txt > out20.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'f' 'V' < out20.txt > out21.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'e' 'P' < out21.txt > out22.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'k' 'X' < out22.txt > out23.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'w' 'Z' < out23.txt > out24.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'j' 'Q' < out24.txt > out25.txt
-[12/03/25]seed@VM:~/.../Files$ tr 'o' 'J' < out25.txt > out26.txt
+[12/03/25]seed@VM:~/.../Files$ tr 'd' 'Y' < out12.txt > out13.txt
+[12/03/25]seed@VM:~/.../Files$ tr 'g' 'B' < out13.txt > out14.txt
+[12/03/25]seed@VM:~/.../Files$ tr 'r' 'G' < out14.txt > out15.txt
+[12/03/25]seed@VM:~/.../Files$ tr 'b' 'F' < out15.txt > out16.txt
+[12/03/25]seed@VM:~/.../Files$ tr 'l' 'W' < out16.txt > out17.txt
+[12/03/25]seed@VM:~/.../Files$ tr 'c' 'M' < out17.txt > out18.txt
+[12/03/25]seed@VM:~/.../Files$ tr 'e' 'P' < out18.txt > out19.txt
+[12/03/25]seed@VM:~/.../Files$ tr 'i' 'L' < out19.txt > out20.txt
+[12/03/25]seed@VM:~/.../Files$ tr 'o' 'J' < out20.txt > out21.txt
+[12/03/25]seed@VM:~/.../Files$ tr 's' 'K' < out21.txt > out22.txt
+[12/03/25]seed@VM:~/.../Files$ tr 'f' 'V' < out22.txt > out23.txt
+[12/03/25]seed@VM:~/.../Files$ tr 'k' 'X' < out23.txt > out24.txt
+
+```
+
+
+
 ```
 
 Result:
@@ -623,8 +617,8 @@ Difference:
 
 The goal of this task was to analyze and partially decrypt a text encrypted with a **Vigenère cipher**, using:
 
-- An extended alphabet (A–Z and digits 0–9), totaling 36 symbols;  
-- A secret key of length 5 (unknown initially);  
+- An extended alphabet (A–Z and digits 0–9), with 36 symbols;  
+- A secret key of length 5;  
 - A hint provided in the assignment: *“Fundamentos de Segurança Informática”*.
 
 The final objective of the challenge was to answer:
@@ -636,19 +630,16 @@ The final objective of the challenge was to answer:
 ## Cipher Description
 
 The Vigenère cipher is a polyalphabetic substitution cipher that shifts each plaintext character by an amount determined by a repeating key.  
-For an alphabet of size \(N\), encryption and decryption follow:
+For an alphabet of size N, encryption and decryption follow:
 
-\[
-C_i = (P_i + K_i) \mod N
-\]
+    C = (B + K) mod N 
 
-\[
-P_i = (C_i - K_i) \mod N
-\]
+    P = (C - K) mod N
 
 In this challenge, the alphabet was defined as:
 
 A–Z → 0–25
+
 0–9 → 26–35
 
 
@@ -707,41 +698,67 @@ INT__CHA__ING__NDC__TRO__OME__TTH__EVO__TIO__AKE__STO__IFY__COU__FLI__ASW__CHA__
 
 
 Observing:
+
 "CHA__ING" -> "CHANGING"
 
-Convert characters to indices:
-F -> 5
-B -> 1
-N -> 13
-G -> 6
+which in the original was 
+
+"HZIFB" 
+
+meaning "NG" was encripted to "FB"
+
+### Reversing "FB" → "NG"
+
+To decrypt a Vigenère cipher we use the formula:
+
+    P = (C - K) mod 36
+
+Since we know from the partially recovered plaintext that:
+
+    Ciphertext: FB
+    Plaintext : NG
+
+we can recover the key values by converting each character to its index in the
+alphabet (A–Z = 0–25, 0–9 = 26–35) and solving for K.
+
+Character indices:
+
+    F = 5
+    B = 1
+    N = 13
+    G = 6
 
 Key is obtained by:
 
-\[
-K = (C - P) \mod 36
-\]
+    K = (C - P) mod 36
 
 **1. F → N**
 
-\[
-K = (5 - 13) \mod 36 = 28 \rightarrow \text{"2"}
-\]
+    K = (5 - 13) mod 36
+    K = -8 mod 36
+    K = 28   → corresponds to "2"
 
 **2. B → G**
 
-\[
-K = (1 - 6) \mod 36 = 31 \rightarrow \text{"5"}
-\]
+    K = (1 - 6) mod 36
+    K = -5 mod 36
+    K = 31   → corresponds to "5"
 
 Recovered key segment:
-"25"
+
+    25
+
 
 Using that information making the key "FSI25" we got :
+
+
 INTERCHANGINGMINDCONTROLCOMELETTHEREVOLUTIONTAKEITSTOLLIFYOUCOULDFLICKASWITCHANDOPENYOUR3RDEYEYOUDSEETHATWESHOULDNEVERBEAFRAIDTODIERISEUPANDTAKETHEPOWERBACKITSTIME...
+
+
 This is a recognizable excerpt from the lyrics of “Uprising” by Muse where there is a very distinct quote:
 
-"It's time the fat cats had a heart attack"
+> **"It's time the fat cats had a heart attack"**
 
-Interpretation
+
 Given that the answer to “What should happen to the fat cats?”, is that the fat cats must have a heart attack.
 
