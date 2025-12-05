@@ -615,3 +615,133 @@ Difference:
 [12/04/25]seed@VM:~/.../Task5$ cmp -l plain.txt plain.ofb.txt | wc -l
 1
 ```
+
+
+
+
+# Breaking a Vigenère Cipher (The “Fat Cats” Challenge)
+
+The goal of this task was to analyze and partially decrypt a text encrypted with a **Vigenère cipher**, using:
+
+- An extended alphabet (A–Z and digits 0–9), totaling 36 symbols;  
+- A secret key of length 5 (unknown initially);  
+- A hint provided in the assignment: *“Fundamentos de Segurança Informática”*.
+
+The final objective of the challenge was to answer:
+
+> **What should happen to the fat cats?**
+
+---
+
+## Cipher Description
+
+The Vigenère cipher is a polyalphabetic substitution cipher that shifts each plaintext character by an amount determined by a repeating key.  
+For an alphabet of size \(N\), encryption and decryption follow:
+
+\[
+C_i = (P_i + K_i) \mod N
+\]
+
+\[
+P_i = (C_i - K_i) \mod N
+\]
+
+In this challenge, the alphabet was defined as:
+
+A–Z → 0–25
+0–9 → 26–35
+
+
+## Provided Ciphertext
+
+N516MHZIFBN5OEDSVKGIY9WD7T4MD9YBP6MJDWDPY0WFOF2MAOXBWDGNX6GPH62D8K3Q4FFA4AOHZIF8T7MFTTCZVMIW66TTCLK9JBP2O1W09JZ3LF90WZ39FXZ2DIBW5DJ9QK9Z7IF8YSS6OMWXGRJ9J27P01KON4MLCJ
+
+## Approach
+
+### 1. Building a Decryption Tool
+
+To analyze the ciphertext efficiently, we developed a Python script to:
+
+- Handle the extended alphabet A–Z + 0–9;  
+- Allow *wildcards* (“_”) inside the key for unknown positions;  
+- Test candidate key characters one position at a time;  
+- Output partial plaintext to evaluate legibility.
+
+```python
+alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+ALEN = len(alphabet)
+
+def vigenere_decrypt(ciphertext, key, wildcard="_"):
+    plaintext = []
+    key = key.upper()
+
+    key_indices = []
+    for k in key:
+        if k in alphabet:
+            key_indices.append(alphabet.index(k))
+        else:
+            key_indices.append(None)
+
+    for i, char in enumerate(ciphertext):
+        k_index = key_indices[i % len(key)]
+
+        if k_index is None:
+            plaintext.append(wildcard)
+            continue
+
+        if char not in alphabet:
+            plaintext.append(char)
+            continue
+
+        c_index = alphabet.index(char)
+        plaintext.append(alphabet[(c_index - k_index) % ALEN])
+
+    return "".join(plaintext)
+
+```
+## Key Recovery Strategy
+
+The key was recovered incrementally starting by the key as "FSI__" which is the acronym of *“Fundamentos de Segurança Informática”*.
+After analysing the laintext segment with unknown letters "_":
+INT__CHA__ING__NDC__TRO__OME__TTH__EVO__TIO__AKE__STO__IFY__COU__FLI__ASW__CHA__OPE__OUR__DEY__OUD__ETH__WES__ULD__VER__AFR__DTO__ERI__UPA__TAK__HEP__ERB__KIT__IME__E
+
+
+Observing:
+"CHA__ING" -> "CHANGING"
+
+Convert characters to indices:
+F -> 5
+B -> 1
+N -> 13
+G -> 6
+
+Key is obtained by:
+
+\[
+K = (C - P) \mod 36
+\]
+
+**1. F → N**
+
+\[
+K = (5 - 13) \mod 36 = 28 \rightarrow \text{"2"}
+\]
+
+**2. B → G**
+
+\[
+K = (1 - 6) \mod 36 = 31 \rightarrow \text{"5"}
+\]
+
+Recovered key segment:
+"25"
+
+Using that information making the key "FSI25" we got :
+INTERCHANGINGMINDCONTROLCOMELETTHEREVOLUTIONTAKEITSTOLLIFYOUCOULDFLICKASWITCHANDOPENYOUR3RDEYEYOUDSEETHATWESHOULDNEVERBEAFRAIDTODIERISEUPANDTAKETHEPOWERBACKITSTIME...
+This is a recognizable excerpt from the lyrics of “Uprising” by Muse where there is a very distinct quote:
+
+"It's time the fat cats had a heart attack"
+
+Interpretation
+Given that the answer to “What should happen to the fat cats?”, is that the fat cats must have a heart attack.
+
