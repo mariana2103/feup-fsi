@@ -18,6 +18,14 @@ To build the request URL, we need to fill out the following parameters:
 - `lstcmd`: 1 (requests the server to list all the files)
 - `mac`: Calculated by concatenating the key with the contents of the request with a colon added in between
 
+## Notes on MAC construction and formatting
+
+- The server expects the MAC to be the SHA-256 digest of the exact string formed by `key: R`, where `R` is the raw argument string (the query parameters in the request) in the same order and formatting that will appear in the HTTP request. Any difference in ordering, separators, or extra whitespace will produce a different digest and cause verification to fail. `echo -n` is used to avoid adding a trailing newline to the input before hashing.
+
+- The `uid` parameter selects which secret key the server will use (from `LabHome/key.txt`) to recompute and verify the MAC. Supplying a valid `uid` therefore supplies the lookup index for the key used in the server-side MAC check.
+
+- This lab intentionally uses the naive construction `MAC = H(key || message)`. Although SHA-256 is a secure hash function, this naive concatenation makes the MAC vulnerable to a length-extension attack. Later tasks will demonstrate how an attacker can append data to `R` and compute a valid MAC for the extended message without knowing the secret key.
+
 ### Calculating the MAC
 
 ```txt
