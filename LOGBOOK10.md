@@ -49,15 +49,19 @@ The server responds with the following message:
 
 ![image](assets/logbook10/task1_1.png)
 
+The image confirms that the server accepted the MAC and returned the directory listing. This verifies that the client-side construction of `R`, the ordering of parameters, and the computed MAC match the server's expectations.
+
 ### Sending a Download Command
 
-To send a download command to the server, we first need to attach a `&download=...` string to the request and regenerate the MAC hash, like so:
+To send a download command to the server, we first need to attach a `&download=...` string to the request parameter.
 
 New key:
 
 ```txt
 Key:R = xciujk:myname=PedroCastro&uid=1005&lstcmd=1&download=secret.txt
 ```
+
+Adding the `download` parameter changes the argument string `R`, so the MAC must be recomputed over the new `key:R` value.
 
 Re-regenrating the MAC hash:
 
@@ -73,3 +77,5 @@ http://www.seedlab-hashlen.com/?myname=PedroCastro&uid=1005&lstcmd=1&download=se
 The server responds with the following message:
 
 ![image](assets/logbook10/task1_2.png)
+
+The screenshot demonstrates successful authorization of a privileged action (file retrieval) using a correctly constructed MAC. This confirms that possession of the secret key is sufficient to authorize requests.
