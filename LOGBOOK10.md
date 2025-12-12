@@ -113,7 +113,7 @@ xciujk:myname=PedroCastro&uid=1005&lstcmd=1
 The total length of the message is computed by counting each character as one byte (ASCII encoding):
 
 ```txt
-xciujk:myname=PedroCastro&uid=1005&lstcmd=1 -> 44 bytes
+xciujk:myname=PedroCastro&uid=1005&lstcmd=1 -> 43 bytes
 ```
 
 ### Length Field (in Bits)
@@ -121,19 +121,19 @@ xciujk:myname=PedroCastro&uid=1005&lstcmd=1 -> 44 bytes
 The SHA-256 length field encodes the message length in bits:
 
 ```txt
-44 bytes × 8 = 352 bits
+43 bytes × 8 = 344 bits
 ```
 
 Converted to hexadecimal:
 
 ```txt
-352 = 0x160
+344 = 0x0158
 ```
 
 Encoded as a 64-bit big-endian value:
 
 ```txt
-\x00\x00\x00\x00\x00\x00\x01\x60
+\x00\x00\x00\x00\x00\x00\x01\x58
 ```
 
 
@@ -147,7 +147,8 @@ The padded message must total 64 bytes. Since the original message is 44 bytes l
 The number of zero bytes required is:
 
 ```txt
-64 − (44 + 1 + 8) = 11 bytes
+
+64 − (43 + 1 + 8) = 12 bytes of \x00
 ```
 
 ### Final Padding (Binary Representation)
@@ -156,13 +157,14 @@ The complete SHA-256 padding for the message is:
 
 ```txt
 \x80
-\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00
-\x00\x00\x00\x00\x00\x00\x01\x60
+\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00
+\x00\x00\x00\x00\x00\x00\x01\x58
+
 ```
 As a single sequence:
 
 ```txt
-\x80\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x60
+\x80\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x58
 ```
 
 ### URL-Encoding the Padding
@@ -170,45 +172,15 @@ As a single sequence:
 When included in the HTTP request, the padding must be URL-encoded by replacing each `\xHH` byte with `%HH`. The resulting encoded padding is:
 
 ```txt
-%80%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%01%60
+%80%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%01%58
 ```
-
-Perfeito. Segue **a Task 3 completa, muito detalhada e em Markdown**, no **mesmo estilo académico** das Tasks 1 e 2, pronta a colar no `LOGBOOK10.md`.
-Isto está escrito já a pensar **em correção exigente** (explica o *quê*, o *como* e o *porquê*).
-
----
 
 ## Task 3: The Length Extension Attack
 
-In this task, we perform a hash length extension attack to generate a valid MAC for a new request without knowing the secret key. This attack exploits the incorrect construction of the MAC used by the server, namely:
+In this final task, we demonstrate a practical exploitation of a hash length extension vulnerability to perform an unauthorized action on the server. Specifically, we aim to retrieve the contents of the file secret.txt without having access to the secret key used for authentication.
+The attack builds upon a legitimate request obtained in Task 1, for which the corresponding MAC is known.
 
-```txt
-MAC = SHA256(key || message)
-```
-
-Although SHA-256 is a cryptographically secure hash function, this naive concatenation makes the MAC vulnerable to length extension attacks, allowing an attacker to append data to an authenticated message and compute a valid MAC for the extended message.
-
----
-
-### Objective
-
-Given:
-
-* A valid authenticated request `R`
-* Its corresponding MAC `SHA256(key || R)`
-* The length of the secret key
-
-Our goal is to:
-
-* Append a new command to `R`
-* Compute a valid MAC for the extended request
-* **Without using or knowing the secret key**
-
----
-
-### Original Authenticated Request
-
-From **Task 1**, we obtained a valid authenticated request:
+We obtained a valid authenticated request:
 
 ```txt
 xciujk:myname=PedroCastro&uid=1005&lstcmd=1
@@ -220,32 +192,31 @@ With the corresponding MAC:
 3b1a6c97dcfabfa4f87eca00f16b29b972e1ce0f7781e0bd22537c2768907fa1
 ```
 
-This MAC corresponds to the internal state of the SHA-256 hash function after processing the padded message `key || R`.
+By combining this information with the SHA-256 padding calculated in Task 2, it becomes possible to extend the original authenticated message with additional data while still producing a valid MAC.
 
----
+```txt
+%80%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%01%58
+```
 
-### Conceptual Overview of the Attack
+```txt
+The forged request is constructed by appending the computed padding and a new command to the original parameters, resulting in the following general format:
 
-SHA-256 processes messages in 512-bit (64-byte) blocks and maintains an **internal state** composed of eight 32-bit words.
-The crucial observation is that:
 
-> The output hash of SHA-256 is exactly the internal state after processing the final block.
-
-Therefore, if we know:
-
-* The hash value of `key || R`
-* The length of `key || R`
-
-We can:
-
-* Reuse the hash value as the internal state
-* Continue hashing additional data
-* Obtain a valid MAC for `key || R || padding || extra_message`
+```txt
+http://www.seedlab-hashlen.com/?myname=<name>&uid=<uid>&lstcmd=1<padding>&download=secret.txt&mac=<new-mac>
+```
 
 
 ### Adapting `length_ext.c` to Our Scenario
 
-The provided program simulates the continuation of the SHA-256 compression function using a manually set internal state.
+To generate the new MAC for this extended request, we adapt the length_ext.c program provided by the SEED Lab. 
+This involves initializing the internal state of the SHA-256 context with the hash value obtained previously and then continuing the hashing process by appending the extra parameter &download=secret.txt.
+
+
+By executing this modified program, we obtain a MAC that is accepted by the server, successfully authorizing the download operation.
+
+This confirms that the authentication mechanism is vulnerable when a plain hash function is used instead of a construction such as HMAC.
+
 
 #### Step 1: Set the Internal State
 
@@ -347,7 +318,7 @@ gcc length_ext.c -o length_ext -lcrypto
 ./length_ext
 ```
 
-The output of this program is the **new valid MAC** for the extended message:
+The output of this program is the new valid MAC for the extended message:
 
 ```txt
 <new-mac>
@@ -365,7 +336,7 @@ The final URL must contain, in this exact order:
 
 ```txt
 http://www.seedlab-hashlen.com/?myname=PedroCastro&uid=1005&lstcmd=1
-%80%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%01%60
+%80%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%01%58
 &download=secret.txt
 &mac=<new-mac>
 ```
