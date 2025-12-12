@@ -272,22 +272,22 @@ SHA256_Update(&c, "&download=secret.txt", 21);
 ### Complete `length_ext.c`
 
 ```c
+/* length_ext.c */
 #include <stdio.h>
 #include <arpa/inet.h>
 #include <openssl/sha.h>
 
-int main(int argc, const char *argv[])
-{
+int main(int argc, const char *argv[]) {
     int i;
     unsigned char buffer[SHA256_DIGEST_LENGTH];
     SHA256_CTX c;
 
     SHA256_Init(&c);
 
-    // Simulate hashing one full 64-byte block
-    for(i = 0; i < 64; i++)
+    // Process initial message (64 bytes of '*')
+    for (i = 0; i < 64; i++) {
         SHA256_Update(&c, "*", 1);
-
+    }
     // Internal state taken from MAC of Task 1
     c.h[0] = htole32(0x3b1a6c97);
     c.h[1] = htole32(0xdcfabfa4);
@@ -298,15 +298,18 @@ int main(int argc, const char *argv[])
     c.h[6] = htole32(0x22537c27);
     c.h[7] = htole32(0x68907fa1);
 
-    // Append extra message
-    SHA256_Update(&c, "&download=secret.txt", 21);
+    // Append additional message
+    SHA256_Update(&c, "&download=secret.txt", 20);
 
+    // Finalize the SHA-256 hash
     SHA256_Final(buffer, &c);
 
-    for(i = 0; i < 32; i++)
+    // Print the resulting hash
+    for (i = 0; i < SHA256_DIGEST_LENGTH; i++) {
         printf("%02x", buffer[i]);
-
+    }
     printf("\n");
+
     return 0;
 }
 ```
