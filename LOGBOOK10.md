@@ -350,4 +350,4 @@ When this request is sent to the server, it is accepted and the contents of `sec
 
 This confirms that the MAC construction used by the server is fundamentally flawed, demonstrating that using `SHA256(key || message)` as a MAC is insecure and knowledge of a single valid MAC is sufficient to forge new authenticated requests
 
-
+![image](assets/logbook10/task1_3.png)
