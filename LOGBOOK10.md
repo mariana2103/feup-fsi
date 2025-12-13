@@ -172,7 +172,7 @@ As a single sequence:
 When included in the HTTP request, the padding must be URL-encoded by replacing each `\xHH` byte with `%HH`. The resulting encoded padding is:
 
 ```txt
-%80%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%01%58
+%80%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%01%58
 ```
 
 ## Task 3: The Length Extension Attack
@@ -195,7 +195,7 @@ With the corresponding MAC:
 By combining this information with the SHA-256 padding calculated in Task 2, it becomes possible to extend the original authenticated message with additional data while still producing a valid MAC.
 
 ```txt
-%80%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%01%58
+%80%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%01%58
 ```
 
 ```txt
@@ -324,7 +324,7 @@ gcc length_ext.c -o length_ext -lcrypto
 The output of this program is the new valid MAC for the extended message:
 
 ```txt
-<new-mac>
+777638557ab9965eff77fa64e4e1b5b54b051a667ceb8efdd456a4b10081da81
 ```
 
 
@@ -339,9 +339,9 @@ The final URL must contain, in this exact order:
 
 ```txt
 http://www.seedlab-hashlen.com/?myname=PedroCastro&uid=1005&lstcmd=1
-%80%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%01%58
+%80%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%01%58
 &download=secret.txt
-&mac=<new-mac>
+&mac=777638557ab9965eff77fa64e4e1b5b54b051a667ceb8efdd456a4b10081da81
 ```
 
 ### Result
