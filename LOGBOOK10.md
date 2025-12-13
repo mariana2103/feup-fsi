@@ -139,7 +139,7 @@ Encoded as a 64-bit big-endian value:
 
 ### Calculating the Padding Size
 
-The padded message must total 64 bytes. Since the original message is 44 bytes long, and the padding includes:
+The padded message must total 64 bytes. Since the original message is 43 bytes long, and the padding includes:
 
 * 1 byte for `0x80`
 * 8 bytes for the length field
@@ -198,7 +198,6 @@ By combining this information with the SHA-256 padding calculated in Task 2, it 
 %80%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%01%58
 ```
 
-```txt
 The forged request is constructed by appending the computed padding and a new command to the original parameters, resulting in the following general format:
 
 
