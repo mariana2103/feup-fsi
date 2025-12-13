@@ -240,7 +240,7 @@ c.h[6] = htole32(0x22537c27);
 c.h[7] = htole32(0x68907fa1);
 ```
 
-These values represent the **internal state of SHA-256 after hashing `key || R || padding`**.
+These values represent the internal state of SHA-256 after hashing `key || R || padding`.
 
 
 #### Step 2: Account for the Padded Message Length
@@ -265,7 +265,7 @@ We choose to append the following command:
 This string is added using `SHA256_Update`:
 
 ```c
-SHA256_Update(&c, "&download=secret.txt", 21);
+SHA256_Update(&c, "&download=secret.txt", 20);
 ```
 
 
