@@ -2,6 +2,13 @@
 
 ## Task 1: Becoming a Certificate Authority (CA)
 
+/etc/hosts:
+
+```txt
+10.9.0.80 www.bank32.com
+10.9.0.80 www.pedro2025.com
+```
+
 ```bash
 [12/17/25]seed@VM:~/.../Crypto_PKI$ cp /usr/lib/ssl/openssl.cnf .
 [12/17/25]seed@VM:~/.../Crypto_PKI$ ls
@@ -45,3 +52,161 @@ ca.crt  ca.key  Crypto_PKI.tex  demoCA  Figs  Labsetup  Labsetup-arm  Makefile  
 ```
 
 Setted the pass phrase as "`password`".
+
+### Questions
+
+#### What part of the certificate indicates this is a CA’s certificate?
+
+By analysing the `ca.crt` and checking the value at the `CA:` line.
+
+```txt
+X509v3 extensions:
+    X509v3 Subject Key Identifier:
+        B2:06:5E:6B:D6:71:AB:04:2C:87:6D:90:66:8C:EB:AB:9E:7C:39:48
+    X509v3 Authority Key Identifier:
+        keyid:B2:06:5E:6B:D6:71:AB:04:2C:87:6D:90:66:8C:EB:AB:9E:7C:39:48
+
+    X509v3 Basic Constraints: critical
+        CA:TRUE
+```
+
+#### What part of the certificate indicates this is a self-signed certificate?
+
+By analysing the `ca.crt` and asserting that the issuer and the subject are the same.
+
+```txt
+Issuer: C = PT, ST = Porto, L = Porto, O = FSI25, OU = 3LEIC01, CN = t01-group04, emailAddress = fsi@up.pt
+Validity
+    Not Before: Dec 17 12:10:39 2025 GMT
+    Not After : Dec 15 12:10:39 2035 GMT
+Subject: C = PT, ST = Porto, L = Porto, O = FSI25, OU = 3LEIC01, CN = t01-group04, emailAddress = fsi@up.pt
+```
+
+#### In the RSA algorithm, we have a public exponent e, a private exponent d, a modulus n, and two secret numbers p and q, such that n = pq. Please identify the values for these elements in your certificate and key files
+
+- Public exponent (`publicExponent`) (`ca.crt`): 65537 (0x10001)
+- Private exponent (`privateExponent`) (`ca.key`):
+
+```txt
+4c:9e:fc:6f:9d:21:ab:ec:fd:4c:91:f1:95:98:59:
+da:50:44:22:58:15:ea:63:f1:0e:0e:cd:3b:7b:aa:
+47:7d:87:45:f4:a9:e2:52:b8:78:3f:14:50:50:44:
+a9:33:d3:dc:5d:de:65:04:33:60:9f:a4:da:e2:ec:
+a5:b7:f3:13:c8:7c:c6:47:d7:8a:e9:45:fe:53:a6:
+a9:c8:57:90:e1:ca:15:7c:f8:b8:a1:8c:7d:f8:eb:
+41:18:3e:7e:a2:30:b4:62:f9:0b:81:fb:dc:2a:54:
+99:91:b9:10:5c:71:a4:25:f9:0f:e2:05:fb:d0:75:
+2b:84:b3:73:51:cd:b3:ff:b6:ac:a9:47:eb:dd:1b:
+cb:40:ef:f3:a0:ad:4e:fe:03:27:61:e0:c7:c6:1d:
+09:4c:37:78:03:37:8c:e3:75:77:b2:11:65:40:32:
+33:26:03:b1:9b:c7:60:65:2e:16:5a:b5:b9:b9:ee:
+10:40:31:88:ac:24:18:cf:4b:5b:f3:d3:20:6f:46:
+1a:e8:5f:d4:c2:fd:e9:82:46:56:66:a8:3c:4a:68:
+e7:ca:a1:a1:f3:ae:2e:49:af:dc:f6:f4:25:d6:9b:
+a1:c7:39:c2:89:d5:62:98:4b:b9:c1:12:d3:2d:a8:
+66:40:46:24:ea:b3:3a:1d:02:ac:b4:f9:6c:e0:13:
+1b:cb:0d:f8:98:55:50:c4:3b:2b:af:d3:d1:c6:a8:
+2a:87:45:7b:6e:3c:ac:4a:0b:e6:9b:ef:4f:da:b6:
+4d:2c:e0:5a:44:0a:02:e3:f3:84:b8:8c:9a:75:21:
+da:32:a4:41:d3:40:ba:05:32:f4:15:55:c4:10:89:
+07:86:0d:79:ce:70:25:e1:7c:a8:23:63:d2:95:8a:
+28:87:b8:8a:03:54:34:27:d4:73:3c:ee:25:4c:59:
+76:9e:33:fe:c3:77:29:9f:d6:eb:40:dc:60:67:4b:
+3f:3e:a1:94:19:3d:0c:21:27:47:76:89:8c:74:6a:
+a0:98:4d:3c:b5:a2:0f:30:59:0b:d9:15:7a:ba:90:
+af:6e:ce:3b:21:f9:61:ce:27:d2:72:25:26:49:79:
+de:b0:05:37:dc:4f:db:a6:d3:33:c5:df:6f:37:63:
+70:fe:09:01:18:14:0b:2e:4b:48:ae:f5:d5:b5:87:
+7f:27:99:eb:1d:06:1a:01:41:0a:2e:33:86:da:2d:
+47:8d:c7:f1:77:6c:66:66:58:f2:ef:9f:07:74:1d:
+7d:bc:d7:b5:a3:6e:53:8d:3f:83:0e:48:15:0c:a1:
+ad:13:5b:15:24:96:a9:f0:10:3b:e3:a1:12:18:51:
+89:20:bd:25:7c:49:3f:27:80:57:61:1e:03:52:2e:
+8d:e1
+```
+
+- Modulus (`modulus`) (`ca.key`):
+
+```txt
+00:d4:25:8f:fb:15:cb:cb:77:4e:8e:e2:74:3d:1b:
+2f:13:61:e7:d8:54:e1:c3:ee:0a:5c:72:c3:de:9c:
+a0:30:30:f5:6a:bf:41:e5:e0:67:f2:3c:eb:13:95:
+06:5a:8d:37:92:4e:b8:f9:63:2e:68:29:c3:6b:01:
+45:6b:88:6f:0c:a6:37:7d:bf:0a:7a:38:fc:35:d5:
+c9:97:af:8c:54:fa:f2:e7:d4:06:e5:5a:94:82:f7:
+c5:9e:65:87:c3:9d:45:23:5c:e0:56:78:21:60:bc:
+1b:fd:36:8f:42:eb:94:a1:9e:ef:2b:72:40:90:e8:
+c1:f0:ec:06:0e:8c:a7:7c:1c:68:91:2f:66:37:bb:
+62:2f:98:77:73:7e:4f:e6:82:f9:ce:9b:44:6f:9a:
+4d:0a:d9:be:54:dd:68:5e:9a:2a:8f:68:29:f4:cf:
+fe:d3:29:69:0e:77:1c:0e:95:cc:57:39:4c:fd:13:
+7c:ae:7f:82:cf:80:15:82:e1:91:3e:0c:c0:8f:4e:
+df:1f:8a:f6:c6:a4:e6:06:e1:6f:1f:df:73:dd:55:
+37:6b:90:92:e1:0f:82:bc:67:07:67:9e:c2:99:4e:
+2a:f6:7d:e2:d1:4b:78:08:a0:91:8d:cc:5a:1d:cf:
+f9:a3:bb:00:8d:bb:dd:5b:38:2f:00:25:ca:55:1c:
+92:f7:0e:21:da:37:e8:b8:1d:f6:ab:81:a8:0d:5f:
+75:d4:18:cb:39:a4:3a:9f:39:18:e6:98:23:dd:32:
+7b:dc:aa:0e:9a:9e:98:b2:81:1f:2d:bb:db:ed:36:
+45:a5:8f:2a:7d:a4:f4:63:8c:de:25:7f:7b:9c:42:
+93:29:17:f9:31:7a:3f:48:e1:1b:a6:18:90:8f:78:
+9d:f8:0e:50:3f:c3:ae:04:b4:68:f3:af:1b:bd:6a:
+e4:8c:5c:86:ea:e1:c7:29:77:90:30:74:16:d8:79:
+2d:da:1c:86:d3:71:f2:ab:d1:17:68:8a:7d:57:93:
+e1:ef:be:f1:4a:7b:b3:43:a8:c3:f1:90:42:3c:84:
+14:f0:17:a2:c3:e2:f8:85:3d:1c:10:89:f1:50:86:
+ad:f4:a8:eb:4f:b4:b8:2e:1f:70:c9:64:37:39:07:
+bd:b7:ba:44:bd:6e:ef:5c:c7:c4:51:76:15:d5:5a:
+e4:ac:a7:8f:3a:61:60:f1:b6:a5:57:c9:14:32:71:
+57:c5:02:20:2c:fa:86:df:3a:6f:ad:34:8f:97:ce:
+a6:76:88:7c:55:58:33:8a:77:d6:d3:b8:b6:a6:b2:
+b0:6d:64:e5:0b:b7:d4:9e:80:cf:f1:5e:9e:f9:13:
+af:6d:2a:95:00:b1:9d:f1:5f:6f:90:e9:bb:f5:5b:
+fa:b3:a3
+```
+
+- p (`prime1`) (`ca.key`):
+
+```txt
+00:fa:c7:55:94:44:8d:3c:58:05:df:9f:64:91:2b:
+0d:6f:e7:b5:28:35:98:f1:45:0d:80:af:77:25:2b:
+3f:1b:76:5c:eb:26:70:7d:1a:2c:3d:3c:44:39:1d:
+5c:75:d4:33:52:94:2b:f5:b8:61:71:03:e7:03:65:
+29:9d:64:4c:2e:26:4e:a3:b4:ce:74:13:40:13:c0:
+f1:47:c5:16:35:75:c8:b4:93:32:c2:49:c1:3b:d3:
+6a:6b:0e:79:fa:17:c8:32:3d:cb:ee:48:81:59:e7:
+d8:3f:c0:6f:5b:2f:09:23:53:04:49:d9:2d:70:67:
+80:91:05:e4:ce:d9:9f:cc:a9:a2:03:4c:79:47:39:
+27:58:ac:2d:bd:89:02:99:40:30:8a:11:78:de:2e:
+44:18:46:42:8f:bd:45:81:c3:55:86:59:3e:9b:fa:
+f3:ff:38:08:cd:ca:c9:ad:84:dc:e4:11:75:5f:f9:
+9d:b1:7c:e0:a4:73:38:29:c3:0e:5c:85:d9:26:e0:
+d1:0c:e0:90:7b:31:79:95:21:ae:72:ed:87:79:77:
+39:04:7e:fe:26:19:ec:af:dc:52:ac:42:18:22:4a:
+16:e7:39:dd:c7:84:f9:cf:a5:a1:d9:c4:fd:db:ee:
+25:cb:cf:3a:5e:40:83:34:cc:71:2e:f0:48:14:5d:
+63:c9
+```
+
+- q (`prime2`) (`ca.key`):
+
+```txt
+00:d8:90:51:4e:5f:b1:bb:7c:41:46:ee:30:09:42:
+16:d9:dc:54:19:78:02:08:7d:99:5e:83:37:ce:21:
+39:43:9b:20:8f:62:85:b2:e0:cf:70:b8:ef:82:0d:
+aa:52:e9:c9:0f:ca:58:72:c6:93:9f:43:f9:45:b3:
+49:3a:5e:e8:27:48:52:e2:fa:b6:d9:8c:d7:5f:30:
+27:17:dd:1a:3e:0d:c1:d4:17:4e:0d:03:73:c0:d9:
+98:91:e6:2f:5e:a2:26:db:5e:57:b8:3b:37:43:7c:
+b4:a4:54:d7:de:99:2e:5e:37:33:74:9b:e9:9d:4a:
+7d:56:64:79:a7:11:01:84:3c:71:24:4b:ca:49:f3:
+93:f8:ef:f2:50:0a:e8:76:07:00:0e:80:4b:70:dc:
+df:8c:57:5a:de:6c:72:ea:64:81:d9:a2:d3:f3:da:
+ba:32:79:1b:52:11:f5:63:97:bd:d4:c3:95:64:b3:
+80:d5:d4:8b:32:85:9a:d7:74:9a:76:08:92:a3:20:
+b1:42:47:f2:82:15:06:9d:1d:18:83:2f:79:5b:fc:
+ed:c2:66:7b:85:e5:e2:f5:ff:4d:86:c3:d1:b8:47:
+6e:40:7e:c4:1f:e6:9e:cc:f5:7d:23:c3:24:68:cb:
+c1:0a:4d:2e:4a:08:c0:81:ba:63:9c:e3:08:89:ad:
+1a:0b
+```
