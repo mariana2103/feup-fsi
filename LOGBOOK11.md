@@ -210,3 +210,48 @@ ed:c2:66:7b:85:e5:e2:f5:ff:4d:86:c3:d1:b8:47:
 c1:0a:4d:2e:4a:08:c0:81:ba:63:9c:e3:08:89:ad:
 1a:0b
 ```
+
+## Task 2: Generating a Certificate Request for Your Web Server
+
+Generating the server public/private key pair:
+
+```bash
+[12/17/25]seed@VM:~/.../Crypto_PKI$ openssl req -newkey rsa:2048 -sha256 -keyout server.key -out server.csr -subj "/CN=www.pedro2025.com/O=Pedro 2025 Inc./C=PT" -passout pass:dees
+Generating a RSA private key
+........................+++++
+...............................................................+++++
+writing new private key to 'server.key'
+-----
+```
+
+This command creates 2 new files:
+
+- `server.csr`
+- `server.key`
+
+Adding 2 alternative names to CSR:
+
+```bash
+[12/17/25]seed@VM:~/.../Crypto_PKI$ openssl req -newkey rsa:2048 -sha256 -keyout server.key -out server.csr -subj "/CN=www.pedro2025.com/O=Pedro 2025 Inc./C=PT" -passout pass:dees -addext "subjectAltName = DNS:www.pedro2025.com, DNS:www.pedro2025A.com, DNS:www.pedro2025B.com"
+Generating a RSA private key
+.................................................................+++++
+................+++++
+writing new private key to 'server.key'
+-----
+
+```
+
+We can ensure that the changes were correctly applied by inspecting the key using the following command:
+
+```bash
+[12/17/25]seed@VM:~/.../Crypto_PKI$ openssl req -in server.csr -text -noout
+```
+
+In the attributes section:
+
+```txt
+Attributes:
+        Requested Extensions:
+            X509v3 Subject Alternative Name:
+                DNS:www.pedro2025.com, DNS:www.pedro2025A.com, DNS:www.pedro2025B.com
+```
