@@ -1,21 +1,54 @@
 # Logbook 11 - Public-Key Infrastructure (PKI) Lab
 
-## Task 1: Becoming a Certificate Authority (CA)
+## Lab Setup
 
-/etc/hosts:
+To set up the lab environment, the first step is to start the Docker container specifically configured for this lab:
+
+```bash
+[12/17/25]seed@VM:~/.../Labsetup$ dcbuild
+...
+[12/17/25]seed@VM:~/.../Labsetup$ dcup
+WARNING: Found orphan containers (mysql-10.9.0.6, elgg-10.9.0.5) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up.
+Recreating www-10.9.0.80 ... done
+Attaching to www-10.9.0.80
+```
+
+After starting the container, it is necessary to configure local DNS resolution so that the custom domain names used in the lab environment correctly point to the web server running in the container. This is achieved by editing the `/etc/hosts` file on the host machine. By adding the following lines, any requests to these domain names will be routed to the server's IP address (10.9.0.80), allowing the browser and command-line tools to resolve and connect to the correct service during the lab:
 
 ```txt
 10.9.0.80 www.bank32.com
 10.9.0.80 www.pedro2025.com
 ```
 
+## Task 1: Becoming a Certificate Authority (CA)
+
+In this lab, the objective is to simulate the role of a root Certificate Authority (CA). In this context, we will generate a root CA certificate and use it to sign a server certificate for `www.pedro2025.com`, thereby emulating the real-world process of certificate issuance and trust delegation.
+
+The initial step is to prepare the OpenSSL environment by copying the default OpenSSL configuration file (located at `/usr/lib/ssl/openssl.cnf`) into the lab directory.
+
 ```bash
 [12/17/25]seed@VM:~/.../Crypto_PKI$ cp /usr/lib/ssl/openssl.cnf .
 [12/17/25]seed@VM:~/.../Crypto_PKI$ ls
+Crypto_PKI.tex  Figs  Labsetup  Labsetup-arm  Makefile  openssl.cnf  README.md
 ```
 
+The following part of the `openssl.cnf` file defines the parameters and directory structure required for certificate management that need to be created:
+
+```txt
+[ CA_default ]
+dir = ./demoCA # Where everything is kept
+certs = $dir/certs # Where the issued certs are kept
+crl_dir = $dir/crl # Where the issued crl are kept
+database = $dir/index.txt # database index file.
+#unique_subject = no # Set to ’no’ to allow creation of
+# several certs with same subject.
+new_certs_dir = $dir/newcerts # default place for new certs.
+serial = $dir/serial # The current serial number
+```
+
+The following commands will create the necessary folders and initialize the required files as specified in the configuration section above:
+
 ```bash
-Crypto_PKI.tex  Figs  Labsetup  Labsetup-arm  Makefile  openssl.cnf  README.md
 [12/17/25]seed@VM:~/.../Crypto_PKI$ mkdir demoCA
 [12/17/25]seed@VM:~/.../Crypto_PKI$ mkdir demoCA/{certs,crl,newcerts,serial}
 [12/17/25]seed@VM:~/.../Crypto_PKI$ touch demoCA/index.txt
@@ -23,6 +56,8 @@ Crypto_PKI.tex  Figs  Labsetup  Labsetup-arm  Makefile  openssl.cnf  README.md
 [12/17/25]seed@VM:~/.../Crypto_PKI$ ls demoCA/
 certs  crl  index.txt  newcerts  serial
 ```
+
+After this, we need to run the following command to become a CA:
 
 ```bash
 [12/17/25]seed@VM:~/.../Crypto_PKI$ openssl req -x509 -newkey rsa:4096 -sha256 -days 3650 -keyout ca.key -out ca.crt
@@ -51,13 +86,18 @@ Email Address []:fsi@up.pt
 ca.crt  ca.key  Crypto_PKI.tex  demoCA  Figs  Labsetup  Labsetup-arm  Makefile  openssl.cnf  README.md
 ```
 
-Setted the pass phrase as "`password`".
+During the key generation process, the pass phrase was set to "password" to protect the private key file (`ca.key`).
+
+Executing this command creates the 2 following files:
+
+- `ca.key`: Contains the private key for the root CA, encrypted with the chosen pass phrase. It must be kept secure, as it is used to sign certificates and represents the trust anchor for the CA.
+- `ca.crt`: Contains the self-signed root CA certificate, which includes the public key and identifying information. This certificate will be used to sign and validate other certificates within the PKI hierarchy.
 
 ### Questions
 
 #### What part of the certificate indicates this is a CA’s certificate?
 
-By analysing the `ca.crt` and checking the value at the `CA:` line.
+This is indicated in `ca.crt` by the `CA:TRUE` value under the Basic Constraints extension.
 
 ```txt
 X509v3 extensions:
@@ -72,7 +112,7 @@ X509v3 extensions:
 
 #### What part of the certificate indicates this is a self-signed certificate?
 
-By analysing the `ca.crt` and asserting that the issuer and the subject are the same.
+This is shown in `ca.crt` by the Issuer and Subject fields being identical, confirming it is self-signed.
 
 ```txt
 Issuer: C = PT, ST = Porto, L = Porto, O = FSI25, OU = 3LEIC01, CN = t01-group04, emailAddress = fsi@up.pt
