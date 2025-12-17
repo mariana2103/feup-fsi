@@ -253,7 +253,9 @@ c1:0a:4d:2e:4a:08:c0:81:ba:63:9c:e3:08:89:ad:
 
 ## Task 2: Generating a Certificate Request for Your Web Server
 
-Generating the server public/private key pair:
+With the root CA setted up, the next step is to issue a certificate for the web server. This process begins by generating a Certificate Signing Request (CSR) along with a new public/private key pair for the server. The CSR contains the server's public key and identifying information, and will be submitted to the CA for signing. The private key remains securely stored on the server and is never shared.
+
+To generate the CSR, we need to run the following command:
 
 ```bash
 [12/17/25]seed@VM:~/.../Crypto_PKI$ openssl req -newkey rsa:2048 -sha256 -keyout server.key -out server.csr -subj "/CN=www.pedro2025.com/O=Pedro 2025 Inc./C=PT" -passout pass:dees
@@ -264,12 +266,12 @@ writing new private key to 'server.key'
 -----
 ```
 
-This command creates 2 new files:
+This command generates two important files:
 
-- `server.csr`
-- `server.key`
+- `server.csr`: The Certificate Signing Request file, which contains the server's public key and identifying information. This file is intended to be sent to the CA for signing.
+- `server.key`: The server's private key, encrypted with the specified pass phrase. This key must remain confidential and is used to establish secure communications on the server.
 
-Adding 2 alternative names to CSR:
+The next step is to include additional domain names in the CSR. This ensures that the resulting certificate will be valid for multiple hostnames. To accomplish this, use a similar command as before, but add the `-addext` flag to specify the SANs directly:
 
 ```bash
 [12/17/25]seed@VM:~/.../Crypto_PKI$ openssl req -newkey rsa:2048 -sha256 -keyout server.key -out server.csr -subj "/CN=www.pedro2025.com/O=Pedro 2025 Inc./C=PT" -passout pass:dees -addext "subjectAltName = DNS:www.pedro2025.com, DNS:www.pedro2025A.com, DNS:www.pedro2025B.com"
@@ -287,7 +289,7 @@ We can ensure that the changes were correctly applied by inspecting the key usin
 [12/17/25]seed@VM:~/.../Crypto_PKI$ openssl req -in server.csr -text -noout
 ```
 
-In the attributes section:
+In the attributes section, we have verified that it was correctly configured:
 
 ```txt
 Attributes:
