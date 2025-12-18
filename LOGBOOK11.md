@@ -297,3 +297,93 @@ Attributes:
             X509v3 Subject Alternative Name:
                 DNS:www.pedro2025.com, DNS:www.pedro2025A.com, DNS:www.pedro2025B.com
 ```
+
+## Task 3: Generating a Certificate for your server
+
+After generating the Certificate Signing Request (CSR) for the web server, the next step is for the Certificate Authority (CA) to verify and sign this request, issuing a valid server certificate.
+
+Firstly we need to uncomment the copy_extensions line in the openssl.cnf:
+
+```bash
+# Extension copying option: use with caution.
+copy_extensions = copy
+```
+
+The following command is used to sign the CSR using the CA’s private key and certificate:
+
+```bash
+[12/17/25]seed@VM:~/.../Crypto_PKI$ openssl ca -config myCA_openssl.cnf -policy policy_anything \
+-md sha256 -days 3650 \
+-in server.csr -out server.crt -batch \
+-cert ca.crt -keyfile ca.key
+```
+
+During execution, OpenSSL prompts for the CA private key pass phrase and asks for confirmation to sign the certificate:
+
+```txt
+Sign the certificate? [y/n]:y
+1 out of 1 certificate requests certified, commit? [y/n]y
+```
+
+This command produces the following file:
+
+* `server.crt`: The signed server certificate, issued by the CA. This certificate binds the server’s public key to its identity and is trusted by any client that trusts the CA certificate (`ca.crt`).
+
+To verify the contents of the issued certificate, the following command is used:
+
+```bash
+[12/17/25]seed@VM:~/.../Crypto_PKI$ openssl x509 -in server.crt -text -noout
+```
+
+From the output, we can confirm:
+
+* The **Issuer** corresponds to the CA.
+* The **Subject** corresponds to `www.pedro2025.com`.
+* The **Subject Alternative Names (SANs)** are present.
+* The certificate is **not a CA certificate**, as indicated by `CA:FALSE` in the Basic Constraints.
+
+```txt
+X509v3 Basic Constraints:
+    CA:FALSE
+```
+
+This confirms that the certificate is valid for server authentication but cannot be used to sign other certificates.
+
+
+## Task 4: Deploying Certificate in an Apache-Based HTTPS Website
+
+
+
+With the server certificate successfully signed by our Certificate Authority (CA), the final task is to deploy this certificate on an Apache web server and validate secure HTTPS communication. This task demonstrates how public-key certificates are used in practice to protect web traffic using TLS.
+
+The Apache web server is already installed inside the provided Docker container and supports HTTPS. An example HTTPS website (`bank32.com`) is included in the lab setup and was used as a reference to configure our own secure website (`www.pedro2025.com`). Apache allows hosting multiple websites simultaneously using VirtualHost configuration files located in `/etc/apache2/sites-available`.
+
+Based on the provided example, a new VirtualHost configuration file named `pedro2025_apache_ssl.conf` was created. This configuration specifies the domain name, alternative aliases, document root, and the certificate files required for HTTPS connections. The configuration used is shown below:
+
+```txt
+<VirtualHost *:443>
+    DocumentRoot /var/www/bank32
+    ServerName www.pedro2025.com
+    ServerAlias www.pedro2025A.com
+    ServerAlias www.pedro2025B.com
+    DirectoryIndex index.html
+
+    SSLEngine On
+    SSLCertificateFile /certs/server.crt
+    SSLCertificateKeyFile /certs/server.key
+</VirtualHost>
+````
+
+The server certificate (`server.crt`) and the corresponding private key (`server.key`) were copied from the virtual machine into the container’s `/certs` directory, ensuring that Apache could access them. Before launching the HTTPS service, Apache’s SSL module was enabled and the new website configuration was activated using `a2enmod ssl` and `a2ensite pedro2025_apache_ssl`.
+
+The Apache server was then started manually using `service apache2 start`. During startup, Apache prompted for the pass phrase of the encrypted private key. The password used in this lab was `dees`, which allowed Apache to successfully load the key and initialize the TLS configuration.
+
+After the server was running, the website was accessed through the browser using `https://www.pedro2025.com`. At this point, the browser displayed a security warning indicating a potential risk. This behavior was expected, as the server certificate was signed by a custom Certificate Authority that is not trusted by browsers by default. Although the connection was encrypted, the browser could not verify the certificate trust chain.
+
+To resolve this issue, the CA certificate (`ca.crt`) was manually imported into Firefox’s trusted authorities store by navigating to `about:preferences#privacy`, opening the Certificate Manager, and importing the certificate under the Authorities tab with the option to trust it for identifying websites enabled. Once the CA certificate was installed, Firefox trusted all certificates issued by this CA.
+
+After refreshing the page, the website loaded successfully over HTTPS without any security warnings. The browser confirmed a secure connection, indicating that the certificate chain was valid and trusted. This demonstrated that the server certificate was correctly signed, the CA was properly trusted by the client, and encrypted communication between the browser and the web server was successfully established.
+
+With this final verification, the PKI lab was completed, covering certificate creation, certificate signing, HTTPS deployment, browser trust configuration, and secure web communication using TLS.
+
+
