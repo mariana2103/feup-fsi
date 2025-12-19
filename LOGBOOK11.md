@@ -386,4 +386,93 @@ After refreshing the page, the website loaded successfully over HTTPS without an
 
 With this final verification, the PKI lab was completed, covering certificate creation, certificate signing, HTTPS deployment, browser trust configuration, and secure web communication using TLS.
 
+## Task 5: Launching a Man-In-The-Middle Attack
+
+Like in the previous task we need to launch an HTTPS website in this case we choose to impersonate facebook. To do that we follow the exact same steps and don't forget to add a new entry to the /etc/hosts directory for dns conflit resolution.
+```txt
+<VirtualHost *:443>
+    DocumentRoot /var/www/bank32
+    ServerName www.facebook3.com
+    ServerAlias www.facebookA.com
+    ServerAlias www.facebookB.com
+    DirectoryIndex index.html
+    SSLEngine On
+    SSLCertificateFile /certs/face.crt
+    SSLCertificateKeyFile /certs/face.key
+</VirtualHost>
+
+<VirtualHost *:80>
+    DocumentRoot /var/www/bank32
+    ServerName www.facebook3.com
+    DirectoryIndex index_red.html
+</VirtualHost>
+```
+```bash
+[12/19/25]seed@VM:~/.../Labsetup$ docker cp server.key 94:/certs/face.key
+[12/19/25]seed@VM:~/.../Labsetup$ docker cp server.crt 94:/certs/face.crt
+```
+```txt
+10.9.0.80 www.facebook3.com
+```
+## Task 6: Launching a Man-In-The-Middle Attack with a Compromised CA
+
+We noticed in the previous task that the attack fails since the certificated is signed to the previous domain WWW.pedro2025.com.
+In this task what we need to do is prove that a Man-In-The-Middle attack can happen with a compromised CA.
+
+Creating a new Key and certificate for the server
+```bash
+[12/19/25]seed@VM:~/.../Labsetup$ openssl req -newkey rsa:2048 -sha256 \
+> -keyout server1.key -out server1.csr \
+> -subj "/CN=www.facebook3.com/O=facebook3 Inc./C=US" \
+> -passout pass:password
+Generating a RSA private key
+........+++++
+.................................................+++++
+writing new private key to 'server1.key'
+-----
+```
+Create a certificate for the given domain using the compromised CA
+```bash
+[12/19/25]seed@VM:~/.../Labsetup$ openssl ca -config openssl.cnf -policy policy_anything -md sha256 -days 3650 -in server1.csr -out server1.crt -batch -cert ca.crt -keyfile ca.key
+Using configuration from openssl.cnf
+Enter pass phrase for ca.key:
+Check that the request matches the signature
+Signature ok
+Certificate Details:
+        Serial Number: 67 (0x43)
+        Validity
+            Not Before: Dec 19 17:22:01 2025 GMT
+            Not After : Dec 17 17:22:01 2035 GMT
+        Subject:
+            countryName               = US
+            organizationName          = facebook3 Inc.
+            commonName                = www.facebook3.com
+        X509v3 extensions:
+            X509v3 Basic Constraints: 
+                CA:FALSE
+            Netscape Comment: 
+                OpenSSL Generated Certificate
+            X509v3 Subject Key Identifier: 
+                4E:C0:04:04:C4:72:79:95:0D:A0:7B:1F:86:2E:79:F1:CC:6B:6F:CA
+            X509v3 Authority Key Identifier: 
+                keyid:5F:68:4F:69:9C:A1:04:67:18:24:73:64:FF:13:F2:C7:B9:92:AC:DE
+
+Certificate is to be certified until Dec 17 17:22:01 2035 GMT (3650 days)
+
+Write out database with 1 new entries
+Data Base Updated
+```
+After creating the certificate and the key, we can copy them into the container:
+```bash
+[12/19/25]seed@VM:~/.../Labsetup$ docker cp server1.key 94:/certs/face.key
+[12/19/25]seed@VM:~/.../Labsetup$ docker cp server1.crt 94:/certs/face.crt
+```
+
+Restart the apache to use the newly created files instead of the old ones
+```bash
+root@94ab0626111b:~# service apache2 restart
+```
+
+
+We demonstrate that a Man-In-The-Middle attack becomes possible when a Certificate Authority is compromised. Since the attacker controls a trusted CA, they can generate a new server key and issue a certificate whose Common Name or Subject Alternative Name matches the target website. Because the browser trusts the compromised CA, it accepts the certificate, allowing the attacker to successfully impersonate the website over HTTPS.
 
