@@ -382,8 +382,9 @@ After the server was running, the website was accessed through the browser using
 
 To resolve this issue, the CA certificate (`ca.crt`) was manually imported into Firefox’s trusted authorities store by navigating to `about:preferences#privacy`, opening the Certificate Manager, and importing the certificate under the Authorities tab with the option to trust it for identifying websites enabled. Once the CA certificate was installed, Firefox trusted all certificates issued by this CA.
 
-
 After refreshing the page, the website loaded successfully over HTTPS without any security warnings. The browser confirmed a secure connection, indicating that the certificate chain was valid and trusted. This demonstrated that the server certificate was correctly signed, the CA was properly trusted by the client, and encrypted communication between the browser and the web server was successfully established.
+
+![Result](/assets/logbook11/task4.png "Task 4")
 
 With this final verification, the PKI lab was completed, covering certificate creation, certificate signing, HTTPS deployment, browser trust configuration, and secure web communication using TLS.
 
@@ -415,6 +416,9 @@ Like in the previous task we need to launch an HTTPS website in this case we cho
 ```txt
 10.9.0.80 www.facebook3.com
 ```
+
+![Result](/assets/logbook11/task5.png "Task 5")
+
 ## Task 6: Launching a Man-In-The-Middle Attack with a Compromised CA
 
 We noticed in the previous task that the attack fails since the certificated is signed to the previous domain WWW.pedro2025.com.
@@ -473,7 +477,7 @@ Restart the apache to use the newly created files instead of the old ones
 ```bash
 root@94ab0626111b:~# service apache2 restart
 ```
-
+![Result](/assets/logbook11/Task6.png "Task 6")
 
 We demonstrate that a Man-In-The-Middle attack becomes possible when a Certificate Authority is compromised. Since the attacker controls a trusted CA, they can generate a new server key and issue a certificate whose Common Name or Subject Alternative Name matches the target website. Because the browser trusts the compromised CA, it accepts the certificate, allowing the attacker to successfully impersonate the website over HTTPS.
 
