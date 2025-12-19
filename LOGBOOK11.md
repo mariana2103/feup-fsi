@@ -258,7 +258,7 @@ With the root CA setted up, the next step is to issue a certificate for the web 
 To generate the CSR, we need to run the following command:
 
 ```bash
-[12/17/25]seed@VM:~/.../Crypto_PKI$ openssl req -newkey rsa:2048 -sha256 -keyout server.key -out server.csr -subj "/CN=www.pedro2025.com/O=Pedro 2025 Inc./C=PT" -passout pass:dees
+[12/17/25]seed@VM:~/.../Crypto_PKI$ openssl req -newkey rsa:2048 -sha256 -keyout server.key -out server.csr -subj "/CN=www.pedro2025.com/O=Pedro 2025 Inc./C=PT" -passout pass:password
 Generating a RSA private key
 ........................+++++
 ...............................................................+++++
@@ -312,7 +312,7 @@ copy_extensions = copy
 The following command is used to sign the CSR using the CA’s private key and certificate:
 
 ```bash
-[12/17/25]seed@VM:~/.../Crypto_PKI$ openssl ca -config myCA_openssl.cnf -policy policy_anything \
+[12/17/25]seed@VM:~/.../Crypto_PKI$ openssl ca -config openssl.cnf -policy policy_anything \
 -md sha256 -days 3650 \
 -in server.csr -out server.crt -batch \
 -cert ca.crt -keyfile ca.key
@@ -372,15 +372,16 @@ Based on the provided example, a new VirtualHost configuration file named `pedro
     SSLCertificateFile /certs/server.crt
     SSLCertificateKeyFile /certs/server.key
 </VirtualHost>
-````
+```
 
 The server certificate (`server.crt`) and the corresponding private key (`server.key`) were copied from the virtual machine into the container’s `/certs` directory, ensuring that Apache could access them. Before launching the HTTPS service, Apache’s SSL module was enabled and the new website configuration was activated using `a2enmod ssl` and `a2ensite pedro2025_apache_ssl`.
 
-The Apache server was then started manually using `service apache2 start`. During startup, Apache prompted for the pass phrase of the encrypted private key. The password used in this lab was `dees`, which allowed Apache to successfully load the key and initialize the TLS configuration.
+The Apache server was then started manually using `service apache2 start`. During startup, Apache prompted for the pass phrase of the encrypted private key. The password used in this lab was `password`, which allowed Apache to successfully load the key and initialize the TLS configuration.
 
 After the server was running, the website was accessed through the browser using `https://www.pedro2025.com`. At this point, the browser displayed a security warning indicating a potential risk. This behavior was expected, as the server certificate was signed by a custom Certificate Authority that is not trusted by browsers by default. Although the connection was encrypted, the browser could not verify the certificate trust chain.
 
 To resolve this issue, the CA certificate (`ca.crt`) was manually imported into Firefox’s trusted authorities store by navigating to `about:preferences#privacy`, opening the Certificate Manager, and importing the certificate under the Authorities tab with the option to trust it for identifying websites enabled. Once the CA certificate was installed, Firefox trusted all certificates issued by this CA.
+
 
 After refreshing the page, the website loaded successfully over HTTPS without any security warnings. The browser confirmed a secure connection, indicating that the certificate chain was valid and trusted. This demonstrated that the server certificate was correctly signed, the CA was properly trusted by the client, and encrypted communication between the browser and the web server was successfully established.
 
