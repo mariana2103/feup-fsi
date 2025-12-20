@@ -302,7 +302,7 @@ Attributes:
 
 After generating the Certificate Signing Request (CSR) for the web server, the next step is for the Certificate Authority (CA) to verify and sign this request, issuing a valid server certificate.
 
-Firstly we need to uncomment the copy_extensions line in the openssl.cnf:
+First, the copy_extensions option was uncommented in openssl.cnf to ensure that the extensions defined in the CSR (such as SANs) are included in the issued certificate.
 
 ```bash
 # Extension copying option: use with caution.
@@ -335,20 +335,15 @@ To verify the contents of the issued certificate, the following command is used:
 [12/17/25]seed@VM:~/.../Crypto_PKI$ openssl x509 -in server.crt -text -noout
 ```
 
-From the output, we can confirm:
+From the certificate output, it can be verified that the Issuer corresponds to the CA, the Subject matches www.pedro2025.com, the requested Subject Alternative Names are present, and the certificate is not a CA certificate, as indicated by CA:FALSE in the Basic Constraints.
 
-* The **Issuer** corresponds to the CA.
-* The **Subject** corresponds to `www.pedro2025.com`.
-* The **Subject Alternative Names (SANs)** are present.
-* The certificate is **not a CA certificate**, as indicated by `CA:FALSE` in the Basic Constraints.
 
 ```txt
 X509v3 Basic Constraints:
     CA:FALSE
 ```
 
-This confirms that the certificate is valid for server authentication but cannot be used to sign other certificates.
-
+This confirms that the certificate is valid for server authentication and cannot be used to issue other certificates.
 
 ## Task 4: Deploying Certificate in an Apache-Based HTTPS Website
 
