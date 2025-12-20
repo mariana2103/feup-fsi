@@ -421,8 +421,10 @@ Like in the previous task we need to launch an HTTPS website in this case we cho
 
 ## Task 6: Launching a Man-In-The-Middle Attack with a Compromised CA
 
-We noticed in the previous task that the attack fails since the certificated is signed to the previous domain WWW.pedro2025.com.
-In this task what we need to do is prove that a Man-In-The-Middle attack can happen with a compromised CA.
+In the previous task, the attack failed because the certificate was issued for the domain www.pedro2025.com. 
+As a result, the browser detected a mismatch between the requested domain and the certificate’s Common Name / SAN, and rejected the connection.
+In this task, our goal is to demonstrate that a Man-In-The-Middle attack becomes possible when the Certificate Authority itself is compromised.
+
 
 Creating a new Key and certificate for the server
 ```bash
