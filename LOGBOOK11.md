@@ -349,9 +349,9 @@ This confirms that the certificate is valid for server authentication and cannot
 
 
 
-With the server certificate successfully signed by our Certificate Authority (CA), the final task is to deploy this certificate on an Apache web server and validate secure HTTPS communication. This task demonstrates how public-key certificates are used in practice to protect web traffic using TLS.
+With the server certificate successfully signed by our Certificate Authority (CA), the final task is to deploy this certificate on an Apache web server and validate secure HTTPS communication.
 
-The Apache web server is already installed inside the provided Docker container and supports HTTPS. An example HTTPS website (`bank32.com`) is included in the lab setup and was used as a reference to configure our own secure website (`www.pedro2025.com`). Apache allows hosting multiple websites simultaneously using VirtualHost configuration files located in `/etc/apache2/sites-available`.
+The Apache web server is already installed inside the provided Docker container and supports HTTPS. An example HTTPS website (`bank32.com`) is included in the lab setup and was used as a reference to configure our own secure website (`www.pedro2025.com`). Apache supports hosting multiple websites using VirtualHost configuration files located in /etc/apache2/sites-available.
 
 Based on the provided example, a new VirtualHost configuration file named `pedro2025_apache_ssl.conf` was created. This configuration specifies the domain name, alternative aliases, document root, and the certificate files required for HTTPS connections. The configuration used is shown below:
 
@@ -367,7 +367,14 @@ Based on the provided example, a new VirtualHost configuration file named `pedro
     SSLCertificateFile /certs/server.crt
     SSLCertificateKeyFile /certs/server.key
 </VirtualHost>
+<VirtualHost *:80>
+    DocumentRoot /var/www/bank32
+    ServerName www.pedro2025.com
+    DirectoryIndex index_red.html
+</VirtualHost>
+
 ```
+
 
 The server certificate (`server.crt`) and the corresponding private key (`server.key`) were copied from the virtual machine into the container’s `/certs` directory, ensuring that Apache could access them. Before launching the HTTPS service, Apache’s SSL module was enabled and the new website configuration was activated using `a2enmod ssl` and `a2ensite pedro2025_apache_ssl`.
 
@@ -381,7 +388,6 @@ After refreshing the page, the website loaded successfully over HTTPS without an
 
 ![Result](/assets/logbook11/task4.png "Task 4")
 
-With this final verification, the PKI lab was completed, covering certificate creation, certificate signing, HTTPS deployment, browser trust configuration, and secure web communication using TLS.
 
 ## Task 5: Launching a Man-In-The-Middle Attack
 
