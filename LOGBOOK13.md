@@ -85,3 +85,156 @@ mycode.py
 ```
 
 ### Task 1.1
+
+Take the provided code and replace the interface id with the one found previously:
+
+
+```py
+def print_pkt(pkt):
+    pkt.show()
+pkt = sniff(iface=’br-3e94266b6f9e’, filter=’icmp’, prn=print_pkt)
+```
+now this sniffs the packets in the br-3e94266b6f9e interface.
+
+#### Task 1.1A.
+
+To achive we task we first lista all containers using dockps. Then open the shell on all containers using docksh. Secondly we create the file sniffer.py and use the previous code in the attacker container. 
+Then we go into host B and ping host A and view what gets printed in the attacker container.
+
+In the vm terminal:
+```bash
+[12/26/25]seed@VM:~/.../volumes$ dockps
+00d3dc679818  hostB-10.9.0.6
+a70b0eb8cc2a  hostA-10.9.0.5
+5e1bcb31da16  seed-attacker
+```
+Host B:
+```bash
+root@00d3dc679818:/# ping 10.9.0.5 
+PING 10.9.0.5 (10.9.0.5) 56(84) bytes of data.
+64 bytes from 10.9.0.5: icmp_seq=1 ttl=64 time=0.091 ms
+64 bytes from 10.9.0.5: icmp_seq=2 ttl=64 time=0.149 ms
+64 bytes from 10.9.0.5: icmp_seq=3 ttl=64 time=0.157 ms
+64 bytes from 10.9.0.5: icmp_seq=4 ttl=64 time=0.054 ms
+64 bytes from 10.9.0.5: icmp_seq=5 ttl=64 time=0.139 ms
+64 bytes from 10.9.0.5: icmp_seq=6 ttl=64 time=0.069 ms
+64 bytes from 10.9.0.5: icmp_seq=7 ttl=64 time=0.049 ms
+64 bytes from 10.9.0.5: icmp_seq=8 ttl=64 time=0.049 ms
+64 bytes from 10.9.0.5: icmp_seq=9 ttl=64 time=0.157 ms
+^C
+--- 10.9.0.5 ping statistics ---
+9 packets transmitted, 9 received, 0% packet loss, time 8151ms
+rtt min/avg/max/mdev = 0.049/0.101/0.157/0.045 ms
+```
+
+Attacker:
+```bash
+root@VM:/volumes# chmod a+x sniffer.py
+root@VM:/volumes# sniffer.py
+###[ Ethernet ]### 
+  dst       = 02:42:0a:09:00:05
+  src       = 02:42:0a:09:00:06
+  type      = IPv4
+###[ IP ]### 
+     version   = 4
+     ihl       = 5
+     tos       = 0x0
+     len       = 84
+     id        = 32302
+     flags     = DF
+     frag      = 0
+     ttl       = 64
+     proto     = icmp
+     chksum    = 0xa85e
+     src       = 10.9.0.6
+     dst       = 10.9.0.5
+     \options   \
+###[ ICMP ]### 
+        type      = echo-request
+        code      = 0
+        chksum    = 0xe483
+        id        = 0x1f
+        seq       = 0x1
+###[ Raw ]### 
+           load      = '2\xa2Ni\x00\x00\x00\x00\xcb}\x08\x00\x00\x00\x00\x00\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f !"#$%&\'()*+,-./01234567'
+```
+
+The sniffed packets contain four different layers:
+
+Ethernet: Contains both the destination's as well as the source's MAC Addresses and the Type field, which specifies the protocol encapsulated inside the Ethernet frame (IPv4).
+
+IP: Contains the IP packet header, where the value 4 represents IP(Internet Protocol), the source and destination IP addresses, and all necessary information to handle communication and routing logically, such as Type of Service (ToS), fragmentation flags (DF-Don’t Fragment), Time To Live (TTL), and the protocol field, which specifies the next encapsulated protocol (ICMP in this case).
+
+ICMP: Contains the type of the control message 8 means Echo request, which was expected since ping was the command used to enchange packets between the containers, code gives additional information for the message and seq and id can be used to match the request with the reply by the client
+
+Raw: Contains the raw data passed between the containers by the ICMP packets.
+
+Running the program without root priveleges:
+
+```bash
+root@VM:/volumes# su seed
+seed@VM:/volumes$ sniffer.py
+Traceback (most recent call last):
+  File "./sniffer.py", line 6, in <module>
+    pkt = sniff(iface='br-3e94266b6f9e', filter='icmp', prn=print_pkt)
+  File "/usr/local/lib/python3.8/dist-packages/scapy/sendrecv.py", line 1036, in sniff
+    sniffer._run(*args, **kwargs)
+  File "/usr/local/lib/python3.8/dist-packages/scapy/sendrecv.py", line 906, in _run
+    sniff_sockets[L2socket(type=ETH_P_ALL, iface=iface,
+  File "/usr/local/lib/python3.8/dist-packages/scapy/arch/linux.py", line 398, in __init__
+    self.ins = socket.socket(socket.AF_PACKET, socket.SOCK_RAW, socket.htons(type))  # noqa: E501
+  File "/usr/lib/python3.8/socket.py", line 231, in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+PermissionError: [Errno 1] Operation not permitted
+```
+As expected, it failed since root priveleges are required to create an use raw sockets, which give applications direct acess to network layer and  data link layer.
+
+#### Task 1.1B.
+
+Understanding the Berkeley Packet Filter:
+
+* Capture only the ICMP packet:
+    sniffer.py
+   ```py
+   def icmp():
+    pkt = sniff(iface=’br-3e94266b6f9e’, filter=’icmp’, prn=print_pkt)
+   ```
+   Note: we already know this filter works, because of the previous task.
+
+* Capture any TCP packet that comes from a particular IP and with a destination port number 23
+    sniffer.py
+   ```py
+   def tcp(ip):
+        pkt = sniff(iface=’br-3e94266b6f9e’, filter=f´tcp and dst port 23 and  src ip {ip}´], prn=print_pkt)
+   ```
+
+* Capture  packets  comes  from  or  to  go  to  a  particular  subnet
+    ```py
+   def subnet(net):
+        pkt = sniff(iface=’br-3e94266b6f9e’, filter=f´net {net}´], prn=print_pkt)
+   ```
+
+The packets we create to test the filters and the output:
+
+* Testing the second filter
+
+    input:
+    ```py
+    ip='10.9.0.5'
+    send(IP(dst='10.9.0.5')/TCP(port=23))
+    #Tcp packet with Host A as destination and port23 as entry
+    ```
+    output:
+    
+* Testing the subnet filter:
+
+    input:
+    ```py
+    net='10.9.0.0/24'
+    send(IP(src='10.9.0.6',dst='10.9.0.5')/ICMP())
+    #we can actualy ping A from B 
+    ```
+    output:
+
+
+SEED Labs – Packet Sniffing and Spoofing Lab6BPF manual from the Internet.  Please set the following filters and demonstrate your sniffer program again(each filter should be set separately):•  •  .•.   You  can  pick  any  subnet,  such  as128.230.0.0/16; you should not pick the subnet that your VM is attached to.
