@@ -196,7 +196,6 @@ Understanding the Berkeley Packet Filter:
 * Capture only the ICMP packet:
     sniffer.py
    ```py
-   def icmp():
     pkt = sniff(iface=’br-3e94266b6f9e’, filter=’icmp’, prn=print_pkt)
    ```
    Note: we already know this filter works, because of the previous task.
@@ -204,14 +203,12 @@ Understanding the Berkeley Packet Filter:
 * Capture any TCP packet that comes from a particular IP and with a destination port number 23
     sniffer.py
    ```py
-   def tcp(ip):
-        pkt = sniff(iface=’br-3e94266b6f9e’, filter=f´tcp and dst port 23 and  src ip {ip}´], prn=print_pkt)
+    pkt = sniff(iface=’br-3e94266b6f9e’, filter=f´tcp and dst port 23 and  src host 10.9.0.6´], prn=print_pkt)
    ```
 
 * Capture  packets  comes  from  or  to  go  to  a  particular  subnet
     ```py
-   def subnet(net):
-        pkt = sniff(iface=’br-3e94266b6f9e’, filter=f´net {net}´], prn=print_pkt)
+    pkt = sniff(iface=’br-3e94266b6f9e’, filter=´net 10.9.0.0/24}´], prn=print_pkt)
    ```
 
 The packets we create to test the filters and the output:
@@ -225,7 +222,72 @@ The packets we create to test the filters and the output:
     #Tcp packet with Host A as destination and port23 as entry
     ```
     output:
-    
+    ```txt
+    root@VM:/volumes# sniffer.py 
+    ###[ Ethernet ]### 
+    dst       = 02:42:0a:09:00:05
+    src       = 02:42:0a:09:00:06
+    type      = IPv4
+    ###[ IP ]### 
+        version   = 4
+        ihl       = 5
+        tos       = 0x0
+        len       = 40
+        id        = 1
+        flags     = 
+        frag      = 0
+        ttl       = 64
+        proto     = tcp
+        chksum    = 0x66b3
+        src       = 10.9.0.6
+        dst       = 10.9.0.5
+        \options   \
+    ###[ TCP ]### 
+            sport     = ftp_data
+            dport     = telnet
+            seq       = 0
+            ack       = 0
+            dataofs   = 5
+            reserved  = 0
+            flags     = S
+            window    = 8192
+            chksum    = 0x7b9b
+            urgptr    = 0
+            options   = []
+
+    ###[ Ethernet ]### 
+    dst       = 02:42:0a:09:00:05
+    src       = 02:42:0a:09:00:06
+    type      = IPv4
+    ###[ IP ]### 
+        version   = 4
+        ihl       = 5
+        tos       = 0x0
+        len       = 40
+        id        = 0
+        flags     = DF
+        frag      = 0
+        ttl       = 64
+        proto     = tcp
+        chksum    = 0x26b4
+        src       = 10.9.0.6
+        dst       = 10.9.0.5
+        \options   \
+    ###[ TCP ]### 
+            sport     = ftp_data
+            dport     = telnet
+            seq       = 1
+            ack       = 0
+            dataofs   = 5
+            reserved  = 0
+            flags     = R
+            window    = 0
+            chksum    = 0x9b98
+            urgptr    = 0
+            options   = []
+    ```
+    This shows the sniffer worked as expected but the source received a failed response since nothing was listening to port 23 on HostA.
+
 * Testing the subnet filter:
 
     input:
@@ -235,6 +297,117 @@ The packets we create to test the filters and the output:
     #we can actualy ping A from B 
     ```
     output:
+    ```txt
+    root@VM:/volumes# sniffer.py 
+    ###[ Ethernet ]### 
+    dst       = ff:ff:ff:ff:ff:ff
+    src       = 02:42:0a:09:00:06
+    type      = ARP
+    ###[ ARP ]### 
+        hwtype    = 0x1
+        ptype     = IPv4
+        hwlen     = 6
+        plen      = 4
+        op        = who-has
+        hwsrc     = 02:42:0a:09:00:06
+        psrc      = 10.9.0.6
+        hwdst     = 00:00:00:00:00:00
+        pdst      = 10.9.0.5
 
+    ###[ Ethernet ]### 
+    dst       = 02:42:0a:09:00:06
+    src       = 02:42:0a:09:00:05
+    type      = ARP
+    ###[ ARP ]### 
+        hwtype    = 0x1
+        ptype     = IPv4
+        hwlen     = 6
+        plen      = 4
+        op        = is-at
+        hwsrc     = 02:42:0a:09:00:05
+        psrc      = 10.9.0.5
+        hwdst     = 02:42:0a:09:00:06
+        pdst      = 10.9.0.6
 
-SEED Labs – Packet Sniffing and Spoofing Lab6BPF manual from the Internet.  Please set the following filters and demonstrate your sniffer program again(each filter should be set separately):•  •  .•.   You  can  pick  any  subnet,  such  as128.230.0.0/16; you should not pick the subnet that your VM is attached to.
+    ###[ Ethernet ]### 
+    dst       = 02:42:0a:09:00:05
+    src       = 02:42:0a:09:00:06
+    type      = IPv4
+    ###[ IP ]### 
+        version   = 4
+        ihl       = 5
+        tos       = 0x0
+        len       = 28
+        id        = 1
+        flags     = 
+        frag      = 0
+        ttl       = 64
+        proto     = icmp
+        chksum    = 0x66c4
+        src       = 10.9.0.6
+        dst       = 10.9.0.5
+        \options   \
+    ###[ ICMP ]### 
+            type      = echo-request
+            code      = 0
+            chksum    = 0xf7ff
+            id        = 0x0
+            seq       = 0x0
+
+    ###[ Ethernet ]### 
+    dst       = 02:42:0a:09:00:06
+    src       = 02:42:0a:09:00:05
+    type      = IPv4
+    ###[ IP ]### 
+        version   = 4
+        ihl       = 5
+        tos       = 0x0
+        len       = 28
+        id        = 21124
+        flags     = 
+        frag      = 0
+        ttl       = 64
+        proto     = icmp
+        chksum    = 0x1441
+        src       = 10.9.0.5
+        dst       = 10.9.0.6
+        \options   \
+    ###[ ICMP ]### 
+            type      = echo-reply
+            code      = 0
+            chksum    = 0xffff
+            id        = 0x0
+            seq       = 0x0
+
+    ###[ Ethernet ]### 
+    dst       = 02:42:0a:09:00:06
+    src       = 02:42:0a:09:00:05
+    type      = ARP
+    ###[ ARP ]### 
+        hwtype    = 0x1
+        ptype     = IPv4
+        hwlen     = 6
+        plen      = 4
+        op        = who-has
+        hwsrc     = 02:42:0a:09:00:05
+        psrc      = 10.9.0.5
+        hwdst     = 00:00:00:00:00:00
+        pdst      = 10.9.0.6
+
+    ###[ Ethernet ]### 
+    dst       = 02:42:0a:09:00:05
+    src       = 02:42:0a:09:00:06
+    type      = ARP
+    ###[ ARP ]### 
+        hwtype    = 0x1
+        ptype     = IPv4
+        hwlen     = 6
+        plen      = 4
+        op        = is-at
+        hwsrc     = 02:42:0a:09:00:06
+        psrc      = 10.9.0.6
+        hwdst     = 02:42:0a:09:00:05
+        pdst      = 10.9.0.5
+    ```
+    The sniffer also worked as expected. 
+    If we were to change the destination and source to some machine on subnet 10.9.1.0/24 the sniffer would fail since the filter is on the subnet 10.9.0.0/24.
