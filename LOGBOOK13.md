@@ -217,7 +217,6 @@ The packets we create to test the filters and the output:
 
     input:
     ```py
-    ip='10.9.0.5'
     send(IP(dst='10.9.0.5')/TCP(port=23))
     #Tcp packet with Host A as destination and port23 as entry
     ```
@@ -292,7 +291,6 @@ The packets we create to test the filters and the output:
 
     input:
     ```py
-    net='10.9.0.0/24'
     send(IP(src='10.9.0.6',dst='10.9.0.5')/ICMP())
     #we can actualy ping A from B 
     ```
