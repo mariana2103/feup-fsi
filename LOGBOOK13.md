@@ -87,7 +87,7 @@ mycode.py
   \options   \
 ```
 
-### Task 1.1
+### Task 1.1 - Sniffing Packets
 
 Take the provided code and replace the interface id with the one found previously:
 
@@ -428,7 +428,7 @@ The packets we create to test the filters and the output:
     The sniffer also worked as expected.
     If we were to change the destination and source to some machine on subnet 10.9.1.0/24 the sniffer would fail since the filter is on the subnet 10.9.0.0/24.
 
-### Task 1.2
+### Task 1.2 - Spoofing ICMP Packets
 
 This tasks involves generating a custom ICMP echo request with a forged source IP address and transmitting it to a target machine within the same network. The objective is to analyze how the network and the recipient respond to a packet that appears to originate from a different host.
 
@@ -492,3 +492,39 @@ After running the spoofing script and capturing traffic with Wireshark on the co
 * The second packet is an ICMP Echo reply sent from the target host (hostA) back to the spoofed source IP address.
 
 This confirms that the spoofed ICMP echo request was accepted by the target, and the target responded with an echo reply directed to the spoofed source IP.
+
+### Task 1.3 - Traceroute
+
+In this task, we used Scapy to write a simple traceroute tool. The script sends ICMP packets to an external IP, starting with TTL=1 and increasing it by 1 each time. For each hop, it prints the TTL and the IP address that replied. The process stops when the destination is reached.
+
+#### Script
+
+We wrote a Python script that loops through TTL values, sending an ICMP packet each time and printing the result:
+
+```python
+from scapy.all import *
+
+ip = IP(dst='8.8.8.8', ttl=1)
+while True:
+    pkt = ip / ICMP()
+    resp = sr1(pkt, verbose=0, timeout=1)
+    if resp is None:
+        print(f"ttl={ip.ttl}, no reply")
+        ip.ttl += 1
+        continue
+    print(f"ttl={ip.ttl}, src={resp.src}")
+    if resp.src == ip.dst:
+        print(f"Reached destination {ip.dst} at ttl={ip.ttl}")
+        break
+    ip.ttl += 1
+```
+
+Output:
+
+```bash
+[12/28/25]seed@VM:~/.../volumes$ sudo python3 traceroute.py
+ttl=1, src=8.8.8.8
+Reached destination 8.8.8.8 at ttl=1
+```
+
+Note: In our setup, the script always reaches the destination at TTL=1. This is not typical for real networks, where you would see several hops. The reason is that the script is being run inside a VM, and the network is forwarding packets directly to the destination without showing intermediate routers.
