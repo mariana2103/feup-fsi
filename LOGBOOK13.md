@@ -427,3 +427,40 @@ The packets we create to test the filters and the output:
 
     The sniffer also worked as expected.
     If we were to change the destination and source to some machine on subnet 10.9.1.0/24 the sniffer would fail since the filter is on the subnet 10.9.0.0/24.
+
+### Task 1.2
+
+This tasks involves generating a custom ICMP echo request with a forged source IP address and transmitting it to a target machine within the same network. The objective is to analyze how the network and the recipient respond to a packet that appears to originate from a different host.
+
+Opening a shell in the attacker container:
+
+```bash
+[12/28/25]seed@VM:~/.../volumes$ dockps
+899cda33a08b  seed-attacker
+063b8dd12542  hostA-10.9.0.5
+beb5092767e9  hostB-10.9.0.6
+[12/28/25]seed@VM:~/.../volumes$ docksh seed-attacker
+root@VM:/#
+```
+
+#### Script
+
+Firstly, we have created a new Python script named spoof_icmp.py. It uses Scapy to manually construct an ICMP packet, explicitly specifying both the source and destination IP addresses to demonstrate packet spoofing within the lab environment.
+
+The spoof_icmp.py script uses Scapy to make an ICMP echo request where we set the source and destination IP addresses. Here, we pretend the packet is coming from Host A and send it to Host B. This lets us see what happens when a machine gets a ping from a fake address.
+
+Execution steps:
+
+1. Access the attacker container by running `docksh <seed-attacker-id>`.
+2. From the attacker container, execute the script with `python3 spoof_icmp.py` to send the crafted packet.
+
+```py
+from scapy.all import *
+
+a = IP()
+a.dst = '10.9.0.5'
+b = ICMP()
+p = a/b
+send(p)
+ls(a)
+```
