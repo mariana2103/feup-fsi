@@ -29,9 +29,10 @@ Creating seed-attacker  ... done
 Creating hostA-10.9.0.5 ... done
 Creating hostB-10.9.0.6 ... done
 Attaching to seed-attacker, hostA-10.9.0.5, hostB-10.9.0.6
-hostA-10.9.0.5 |  * Starting internet superserver inetd                  [ OK ] 
-hostB-10.9.0.6 |  * Starting internet superserver inetd                  [ OK ] 
+hostA-10.9.0.5 |  * Starting internet superserver inetd                  [ OK ]
+hostB-10.9.0.6 |  * Starting internet superserver inetd                  [ OK ]
 ```
+
 Then we need to find the name of the corresponding network interface on our vm:
 
 ```bash
@@ -45,6 +46,7 @@ br-3e94266b6f9e: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
         TX packets 38  bytes 4726 (4.7 KB)
         TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
 ```
+
 The network inteface id is 3e94266b6f9e to find the name we run:
 
 ```bash
@@ -55,26 +57,27 @@ b3581338a28d        host                host                local
 3e94266b6f9e        net-10.9.0.0        bridge              local
 77acecccbe26        none                null                local
 ```
+
 Our network interface name is net-10.9.0.0
 
-##  Lab Task Set 1: Using Scapy to Sniff and Spoof Packets
+## Lab Task Set 1: Using Scapy to Sniff and Spoof Packets
 
-### Set up:
+### Set up
 
 Creating the mycode.py file and inputing the provided code and verifying the output:
 
-```bash 
+```bash
 [12/26/25]seed@VM:~/.../volumes$ nano mycode.py
 [12/26/25]seed@VM:~/.../volumes$ ls
 mycode.py
-[12/26/25]seed@VM:~/.../volumes$ sudo python3 mycode.py 
-###[ IP ]### 
+[12/26/25]seed@VM:~/.../volumes$ sudo python3 mycode.py
+###[ IP ]###
   version   = 4
   ihl       = None
   tos       = 0x0
   len       = None
   id        = 1
-  flags     = 
+  flags     =
   frag      = 0
   ttl       = 64
   proto     = hopopt
@@ -88,29 +91,32 @@ mycode.py
 
 Take the provided code and replace the interface id with the one found previously:
 
-
 ```py
 def print_pkt(pkt):
     pkt.show()
 pkt = sniff(iface=’br-3e94266b6f9e’, filter=’icmp’, prn=print_pkt)
 ```
-now this sniffs the packets in the br-3e94266b6f9e interface.
 
-#### Task 1.1A.
+Now this sniffs the packets in the br-3e94266b6f9e interface.
 
-To achive we task we first lista all containers using dockps. Then open the shell on all containers using docksh. Secondly we create the file sniffer.py and use the previous code in the attacker container. 
+#### Task 1.1A
+
+To achive we task we first lista all containers using dockps. Then open the shell on all containers using docksh. Secondly we create the file sniffer.py and use the previous code in the attacker container.
 Then we go into host B and ping host A and view what gets printed in the attacker container.
 
-In the vm terminal:
+In the VM terminal:
+
 ```bash
 [12/26/25]seed@VM:~/.../volumes$ dockps
 00d3dc679818  hostB-10.9.0.6
 a70b0eb8cc2a  hostA-10.9.0.5
 5e1bcb31da16  seed-attacker
 ```
+
 Host B:
+
 ```bash
-root@00d3dc679818:/# ping 10.9.0.5 
+root@00d3dc679818:/# ping 10.9.0.5
 PING 10.9.0.5 (10.9.0.5) 56(84) bytes of data.
 64 bytes from 10.9.0.5: icmp_seq=1 ttl=64 time=0.091 ms
 64 bytes from 10.9.0.5: icmp_seq=2 ttl=64 time=0.149 ms
@@ -128,14 +134,15 @@ rtt min/avg/max/mdev = 0.049/0.101/0.157/0.045 ms
 ```
 
 Attacker:
+
 ```bash
 root@VM:/volumes# chmod a+x sniffer.py
 root@VM:/volumes# sniffer.py
-###[ Ethernet ]### 
+###[ Ethernet ]###
   dst       = 02:42:0a:09:00:05
   src       = 02:42:0a:09:00:06
   type      = IPv4
-###[ IP ]### 
+###[ IP ]###
      version   = 4
      ihl       = 5
      tos       = 0x0
@@ -149,13 +156,13 @@ root@VM:/volumes# sniffer.py
      src       = 10.9.0.6
      dst       = 10.9.0.5
      \options   \
-###[ ICMP ]### 
+###[ ICMP ]###
         type      = echo-request
         code      = 0
         chksum    = 0xe483
         id        = 0x1f
         seq       = 0x1
-###[ Raw ]### 
+###[ Raw ]###
            load      = '2\xa2Ni\x00\x00\x00\x00\xcb}\x08\x00\x00\x00\x00\x00\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f !"#$%&\'()*+,-./01234567'
 ```
 
@@ -187,26 +194,31 @@ Traceback (most recent call last):
     _socket.socket.__init__(self, family, type, proto, fileno)
 PermissionError: [Errno 1] Operation not permitted
 ```
-As expected, it failed since root priveleges are required to create an use raw sockets, which give applications direct acess to network layer and  data link layer.
 
-#### Task 1.1B.
+As expected, it failed since root priveleges are required to create an use raw sockets, which give applications direct acess to network layer and data link layer.
+
+#### Task 1.1B
 
 Understanding the Berkeley Packet Filter:
 
 * Capture only the ICMP packet:
     sniffer.py
+
    ```py
     pkt = sniff(iface=’br-3e94266b6f9e’, filter=’icmp’, prn=print_pkt)
    ```
+
    Note: we already know this filter works, because of the previous task.
 
 * Capture any TCP packet that comes from a particular IP and with a destination port number 23
     sniffer.py
+
    ```py
     pkt = sniff(iface=’br-3e94266b6f9e’, filter=f´tcp and dst port 23 and  src host 10.9.0.6´], prn=print_pkt)
    ```
 
-* Capture  packets  comes  from  or  to  go  to  a  particular  subnet
+* Capture packets comes from or to go to a particular subnet
+
     ```py
     pkt = sniff(iface=’br-3e94266b6f9e’, filter=´net 10.9.0.0/24}´], prn=print_pkt)
    ```
@@ -214,26 +226,28 @@ Understanding the Berkeley Packet Filter:
 The packets we create to test the filters and the output:
 
 * Testing the second filter
-
     input:
+
     ```py
     send(IP(dst='10.9.0.5')/TCP(port=23))
     #Tcp packet with Host A as destination and port23 as entry
     ```
+
     output:
+
     ```txt
-    root@VM:/volumes# sniffer.py 
-    ###[ Ethernet ]### 
+    root@VM:/volumes# sniffer.py
+    ###[ Ethernet ]###
     dst       = 02:42:0a:09:00:05
     src       = 02:42:0a:09:00:06
     type      = IPv4
-    ###[ IP ]### 
+    ###[ IP ]###
         version   = 4
         ihl       = 5
         tos       = 0x0
         len       = 40
         id        = 1
-        flags     = 
+        flags     =
         frag      = 0
         ttl       = 64
         proto     = tcp
@@ -241,7 +255,7 @@ The packets we create to test the filters and the output:
         src       = 10.9.0.6
         dst       = 10.9.0.5
         \options   \
-    ###[ TCP ]### 
+    ###[ TCP ]###
             sport     = ftp_data
             dport     = telnet
             seq       = 0
@@ -254,11 +268,11 @@ The packets we create to test the filters and the output:
             urgptr    = 0
             options   = []
 
-    ###[ Ethernet ]### 
+    ###[ Ethernet ]###
     dst       = 02:42:0a:09:00:05
     src       = 02:42:0a:09:00:06
     type      = IPv4
-    ###[ IP ]### 
+    ###[ IP ]###
         version   = 4
         ihl       = 5
         tos       = 0x0
@@ -272,7 +286,7 @@ The packets we create to test the filters and the output:
         src       = 10.9.0.6
         dst       = 10.9.0.5
         \options   \
-    ###[ TCP ]### 
+    ###[ TCP ]###
             sport     = ftp_data
             dport     = telnet
             seq       = 1
@@ -285,23 +299,26 @@ The packets we create to test the filters and the output:
             urgptr    = 0
             options   = []
     ```
+
     This shows the sniffer worked as expected but the source received a failed response since nothing was listening to port 23 on HostA.
 
 * Testing the subnet filter:
-
     input:
+
     ```py
     send(IP(src='10.9.0.6',dst='10.9.0.5')/ICMP())
-    #we can actualy ping A from B 
+    #we can actualy ping A from B
     ```
+
     output:
+
     ```txt
-    root@VM:/volumes# sniffer.py 
-    ###[ Ethernet ]### 
+    root@VM:/volumes# sniffer.py
+    ###[ Ethernet ]###
     dst       = ff:ff:ff:ff:ff:ff
     src       = 02:42:0a:09:00:06
     type      = ARP
-    ###[ ARP ]### 
+    ###[ ARP ]###
         hwtype    = 0x1
         ptype     = IPv4
         hwlen     = 6
@@ -312,11 +329,11 @@ The packets we create to test the filters and the output:
         hwdst     = 00:00:00:00:00:00
         pdst      = 10.9.0.5
 
-    ###[ Ethernet ]### 
+    ###[ Ethernet ]###
     dst       = 02:42:0a:09:00:06
     src       = 02:42:0a:09:00:05
     type      = ARP
-    ###[ ARP ]### 
+    ###[ ARP ]###
         hwtype    = 0x1
         ptype     = IPv4
         hwlen     = 6
@@ -327,17 +344,17 @@ The packets we create to test the filters and the output:
         hwdst     = 02:42:0a:09:00:06
         pdst      = 10.9.0.6
 
-    ###[ Ethernet ]### 
+    ###[ Ethernet ]###
     dst       = 02:42:0a:09:00:05
     src       = 02:42:0a:09:00:06
     type      = IPv4
-    ###[ IP ]### 
+    ###[ IP ]###
         version   = 4
         ihl       = 5
         tos       = 0x0
         len       = 28
         id        = 1
-        flags     = 
+        flags     =
         frag      = 0
         ttl       = 64
         proto     = icmp
@@ -345,24 +362,24 @@ The packets we create to test the filters and the output:
         src       = 10.9.0.6
         dst       = 10.9.0.5
         \options   \
-    ###[ ICMP ]### 
+    ###[ ICMP ]###
             type      = echo-request
             code      = 0
             chksum    = 0xf7ff
             id        = 0x0
             seq       = 0x0
 
-    ###[ Ethernet ]### 
+    ###[ Ethernet ]###
     dst       = 02:42:0a:09:00:06
     src       = 02:42:0a:09:00:05
     type      = IPv4
-    ###[ IP ]### 
+    ###[ IP ]###
         version   = 4
         ihl       = 5
         tos       = 0x0
         len       = 28
         id        = 21124
-        flags     = 
+        flags     =
         frag      = 0
         ttl       = 64
         proto     = icmp
@@ -370,18 +387,18 @@ The packets we create to test the filters and the output:
         src       = 10.9.0.5
         dst       = 10.9.0.6
         \options   \
-    ###[ ICMP ]### 
+    ###[ ICMP ]###
             type      = echo-reply
             code      = 0
             chksum    = 0xffff
             id        = 0x0
             seq       = 0x0
 
-    ###[ Ethernet ]### 
+    ###[ Ethernet ]###
     dst       = 02:42:0a:09:00:06
     src       = 02:42:0a:09:00:05
     type      = ARP
-    ###[ ARP ]### 
+    ###[ ARP ]###
         hwtype    = 0x1
         ptype     = IPv4
         hwlen     = 6
@@ -392,11 +409,11 @@ The packets we create to test the filters and the output:
         hwdst     = 00:00:00:00:00:00
         pdst      = 10.9.0.6
 
-    ###[ Ethernet ]### 
+    ###[ Ethernet ]###
     dst       = 02:42:0a:09:00:05
     src       = 02:42:0a:09:00:06
     type      = ARP
-    ###[ ARP ]### 
+    ###[ ARP ]###
         hwtype    = 0x1
         ptype     = IPv4
         hwlen     = 6
@@ -407,5 +424,6 @@ The packets we create to test the filters and the output:
         hwdst     = 02:42:0a:09:00:05
         pdst      = 10.9.0.5
     ```
-    The sniffer also worked as expected. 
+
+    The sniffer also worked as expected.
     If we were to change the destination and source to some machine on subnet 10.9.1.0/24 the sniffer would fail since the filter is on the subnet 10.9.0.0/24.
