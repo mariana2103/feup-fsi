@@ -464,3 +464,31 @@ p = a/b
 send(p)
 ls(a)
 ```
+
+```bash
+root@VM:/# python3 spoof_icmp.py
+.
+Sent 1 packets.
+version    : BitField  (4 bits)                  = 4               (4)
+ihl        : BitField  (4 bits)                  = None            (None)
+tos        : XByteField                          = 0               (0)
+len        : ShortField                          = None            (None)
+id         : ShortField                          = 1               (1)
+flags      : FlagsField  (3 bits)                = <Flag 0 ()>     (<Flag 0 ()>)
+frag       : BitField  (13 bits)                 = 0               (0)
+ttl        : ByteField                           = 64              (64)
+proto      : ByteEnumField                       = 0               (0)
+chksum     : XShortField                         = None            (None)
+src        : SourceIPField                       = '10.9.0.1'      (None)
+dst        : DestIPField                         = '10.9.0.5'      (None)
+options    : PacketListField                     = []              ([])
+```
+
+After running the spoofing script and capturing traffic with Wireshark on the correct network interface, two ICMP echo packets were observed:
+
+![image](assets/logbook13/task1.2.png)
+
+* The first packet is an ICMP Echo request sent from the attacker (with the spoofed source IP) to the target host (hostA).
+* The second packet is an ICMP Echo reply sent from the target host (hostA) back to the spoofed source IP address.
+
+This confirms that the spoofed ICMP echo request was accepted by the target, and the target responded with an echo reply directed to the spoofed source IP.
