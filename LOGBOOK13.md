@@ -551,7 +551,7 @@ def handle_packet(pkt):
         dst_ip = pkt[IP].dst
         icmp_id = pkt[ICMP].id
         icmp_seq = pkt[ICMP].seq
-        payload = pkt[Raw].load
+        payload = pkt[Raw].load if pkt.haslayer(Raw) else ""
 
         print(f"ICMP request intercepted: {src_ip} -> {dst_ip}")
 
