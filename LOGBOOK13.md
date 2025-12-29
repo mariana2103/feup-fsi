@@ -530,7 +530,7 @@ Reached destination 8.8.8.8 at ttl=1
 Note: In our setup, the script always reaches the destination at TTL=1. This is not typical for real networks, where you would see several hops. The reason is that the script is being run inside a VM, and the network is forwarding packets directly to the destination without showing intermediate routers.
 
 
-###Task 1.4 - Sniffing and Spoofing ICMP Packets
+### Task 1.4 - Sniffing and Spoofing ICMP Packets
 
 The purpose of this task is to develop a sniff-and-then-spoof attack using Scapy.
 The attacker monitors network traffic and, whenever it detects an ICMP Echo Request, it immediately sends a forged ICMP Echo Reply back to the sender.
